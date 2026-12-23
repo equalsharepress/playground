@@ -1,0 +1,235 @@
+:root {
+ --ink:#262826;--paper:#f6eedd;--paper-light:#fff7e8;--orange:#e78d48;--teal:#317c7b;--gold:#d9b647;--muted:#6a655a;--line:#c6bca8;--shadow:#2e2a2018;
+ color-scheme:light; font-family:Arial,Helvetica,sans-serif; font-size:16px; color:var(--ink);background:var(--paper);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100dvh;background:var(--paper);font-family:Arial,Helvetica,sans-serif}
+button,input,a{font:inherit}
+button{cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default;opacity:.5}
+button:focus-visible,a:focus-visible{outline:3px solid #166a6d;outline-offset:3px}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
+p,h1,h2{margin:0}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.app{max-width:760px;margin:0 auto;padding:0 clamp(12px,3.8vw,27px) max(24px,env(safe-area-inset-bottom))}
+.topbar{display:flex;align-items:center;min-height:51px;border-bottom:1px solid var(--line);gap:12px;margin-bottom:13px}
+.plain{border:0;background:transparent;font-size:14px;font-weight:700;padding:10px 3px;min-height:42px}
+.home-link{visibility:hidden;display:flex;gap:5px;align-items:center;font-weight:800}
+.home-link span{font-size:28px;line-height:0}
+.game-open .home-link{visibility:visible}
+.top-actions{margin-left:auto;display:flex;gap:16px}
+.art{background-image:url('assets/identity.webp');background-repeat:no-repeat;display:block}
+.masthead{aspect-ratio:1536 / 485;background-size:100% auto;background-position:center top;margin:8px -3px 4px}
+.edition-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;border-block:2px solid var(--ink);padding:11px 0;margin:12px 0 14px}
+.edition-date{font-size:clamp(15px,4vw,19px);font-weight:800}
+.tiny{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.035em;margin-top:3px}
+.edition-progress{font-size:13px;display:flex;align-items:center;gap:7px;white-space:nowrap;font-weight:700}
+.dot{width:13px;height:13px;border:1.5px solid var(--ink);border-radius:50%;display:inline-block;background:transparent}
+.dot.done{background:var(--teal);border-color:var(--teal)}
+.poster-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.poster{padding:0;border:1px solid var(--ink);border-radius:3px;background:var(--paper-light);text-align:left;display:flex;flex-direction:column;min-width:0;box-shadow:3px 3px 0 var(--ink);transition:transform .14s,box-shadow .14s}
+.poster:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.purr-art{aspect-ratio:490 / 419;background-size:313.4694% 244.3914%;background-position:49.1396% 83.3058%}
+.dink-art{aspect-ratio:502 / 419;background-size:305.9761% 244.3914%;background-position:99.033% 83.3058%}
+.cats-art{aspect-ratio:483 / 419;background-size:318.0124% 244.3914%;background-position:.94967% 83.3058%}
+.poster .art{width:100%;border-bottom:1px solid var(--ink)}
+.poster-body{display:flex;flex:1;flex-direction:column;padding:11px 10px 10px;gap:6px}
+.poster-title{font-size:clamp(16px,4.3vw,23px);font-weight:900;letter-spacing:-.045em;line-height:1.02;overflow-wrap:anywhere}
+.poster-description{font-size:13px;font-weight:500;line-height:1.25;min-height:2.5em;color:#514b40}
+.poster-status{border-top:1px solid var(--line);padding-top:8px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;font-weight:800;margin-top:auto;display:flex;justify-content:space-between}
+.purr-poster .poster-status{color:#754515}.dink-poster .poster-status{color:#24615e}
+.editor-note{display:grid;grid-template-columns:88px 1fr;gap:15px;align-items:center;padding:14px 0;margin:20px 0 0;border-top:1px solid var(--line)}
+.editor-note .art{width:100%;border-radius:1px}
+.editor-note p{font-size:13px;line-height:1.3;margin:3px 0}
+.note-label{text-transform:uppercase;letter-spacing:.12em;font-size:11px!important;font-weight:800;color:var(--muted);margin-bottom:6px!important}
+footer{padding:12px 0 6px;text-align:center;font-size:12px;color:var(--muted);border-top:1px solid var(--line)}
+footer span{margin:0 4px}
+.empty{padding:30px 16px;border:1px solid var(--line);text-align:center;line-height:1.5}
+.game-header{display:grid;grid-template-columns:84px 1fr;gap:13px;align-items:center;margin:18px 0 15px}
+.game-art{width:100%;border:1px solid var(--ink)}
+.game-header h1{font-size:clamp(26px,7vw,42px);line-height:1;letter-spacing:-.055em;font-weight:900;margin:4px 0 5px}
+.intro{font-size:14px;line-height:1.3}
+.scorebar{display:flex;gap:10px;align-items:center;justify-content:space-between;border-block:1px solid var(--line);padding:10px 0;font-weight:800;font-size:14px;margin-bottom:16px}
+.scorebar .muted{font-weight:500;color:var(--muted);font-size:12px}
+.clue{display:grid;gap:4px;text-align:center;padding:9px 0 10px;font-size:clamp(14px,4vw,17px);font-weight:700;line-height:1.25}
+.cat-label{font-size:10px;letter-spacing:.16em;font-weight:900}
+.marigold-clue .cat-label{color:#955819}.winston-clue .cat-label{color:var(--ink)}
+.columns{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:clamp(4px,1.4vw,9px);width:100%;max-width:490px;margin:auto}
+.pair{display:flex;flex-direction:column;padding:4px;gap:5px;background:#dfd4bb;border:2px solid transparent;border-radius:5px;min-width:0}
+.pair.selected{border-color:#166a6d;background:#9fc3b9;box-shadow:0 0 0 2px #c6dcd5}
+.pair.suggested{box-shadow:0 0 0 2px #8c5b09;background:#f4dc8e}
+.letter{display:grid;place-items:center;aspect-ratio:1;line-height:1;font-size:clamp(19px,6vw,32px);font-weight:900;border-radius:3px}
+.letter.or{background:var(--orange);color:#25211b}.letter.bl{background:var(--ink);color:#fff8e9}
+.pair:disabled{opacity:1}
+/* The playing field is a single outlined court. Both halves and net share its
+   exact width; the posts sit on the sidelines at every viewport size. */
+.court{--court-ink:#f4e7cb;--court-green:#347a75;--court-dark:#245f5b;background:var(--court-dark);border:1px solid #244e4a;padding:12px 15px;border-radius:2px;box-shadow:3px 3px 0 var(--ink);color:var(--court-ink);margin:4px auto 15px;max-width:460px}
+.court-field{position:relative;isolation:isolate;background:var(--court-green);border:2px solid var(--court-ink)}
+.court-half{min-height:103px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;position:relative}
+.court-opposite{padding:8px 0 15px;background:linear-gradient(to top,#276864 0 11px,transparent 11px)}
+.court-own{padding:15px 0 8px;background:linear-gradient(to bottom,#276864 0 11px,transparent 11px)}
+.court-half::before,.court-half::after{content:'';position:absolute;pointer-events:none;background:var(--court-ink);opacity:.82;z-index:0}
+.court-half::before{width:1px;left:50%}
+.court-opposite::before{top:0;bottom:11px}
+.court-own::before{top:11px;bottom:0}
+.court-half::after{left:0;right:0;height:1px}
+.court-opposite::after{bottom:11px}
+.court-own::after{top:11px}
+.court-label{position:relative;z-index:1;background:var(--court-green);padding:2px 9px;font-size:10px;letter-spacing:.14em;font-weight:800}
+.court-word{display:flex;align-items:center;justify-content:center;gap:clamp(5px,1.7vw,9px);z-index:1}
+.court-tile{border:1px solid #294f46;background:#fff0d5;width:clamp(42px,12vw,59px);aspect-ratio:1;border-radius:3px;font-size:clamp(23px,7vw,36px);font-weight:900;display:grid;place-items:center;color:var(--ink);box-shadow:0 3px 0 #214d48;font-variant-numeric:tabular-nums}
+.court-tile.fixed{background:#dbe1c9;color:#254942;border-color:#acc0a6;box-shadow:0 2px 0 #265d58}
+.court-tile.selected{background:#f2bc60;border:1px solid #fdf0d0;box-shadow:0 0 0 2px #233c34,0 3px 0 2px #233c34}
+.court-tile:disabled{opacity:1}
+.net{height:19px;position:relative;z-index:2;background-color:#2c5e59;border-top:3px solid #f3e0ba;border-bottom:1px solid #183e39;background-image:repeating-linear-gradient(90deg,#d8debf88 0 1px,transparent 1px 9px),repeating-linear-gradient(0deg,#d8debf77 0 1px,transparent 1px 6px)}
+.net::before,.net::after{content:'';height:calc(100% + 8px);width:6px;background:#f2ddb4;border:1px solid #244b43;border-radius:2px;position:absolute;top:-6px;box-shadow:1px 1px #244b43}
+.net::before{left:-4px}.net::after{right:-4px}
+.keyboard{display:grid;gap:5px;max-width:490px;margin:0 auto}
+.key-row{display:flex;gap:4px;justify-content:center}
+.key{flex:0 1 9.6%;height:44px;min-width:0;padding:0;background:#e5d9c0;border:1px solid #b7a98e;border-bottom:3px solid #ad9e84;border-radius:4px;font-weight:800;font-size:15px;line-height:1}
+.key:active{transform:translateY(2px);border-bottom-width:1px}
+.key.suggested{background:#eac657;border-color:#735514}
+.key:disabled{opacity:.45}
+.path{display:flex;gap:5px;flex-wrap:wrap;align-items:center;justify-content:center;padding:13px 0 0;min-height:35px}
+.chip{font-size:12px;letter-spacing:.04em;font-weight:800;padding:5px 7px;border:1px solid #c5bba5;background:#fff7e8;border-radius:2px}
+.path-arrow{color:var(--muted);font-size:13px}
+.feedback{font-size:14px;line-height:1.35;text-align:center;min-height:41px;padding:9px 2px 4px;color:#5e5a4e}
+.feedback.bad{color:#9b3a25;font-weight:700}
+.game-actions{display:flex;gap:9px;justify-content:center;margin:4px 0 14px}
+.action{background:var(--ink);color:var(--paper-light);border:1px solid var(--ink);padding:10px 13px;min-height:44px;font-weight:800;border-radius:3px}
+.action.secondary{background:transparent;color:var(--ink)}
+.action:hover:not(:disabled){filter:brightness(.94)}
+.result{margin:10px 0 24px;border:1px solid var(--ink);background:#f5e4b5;box-shadow:3px 3px 0 var(--ink);padding:16px}
+.result h2{font-size:28px;letter-spacing:-.04em;font-weight:900}
+.result p{font-size:14px;line-height:1.4;margin:5px 0}
+.result-top{display:grid;grid-template-columns:73px 1fr;gap:12px;align-items:center}
+.result-top .art{width:100%}
+.result-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.optimal{font-size:13px!important;border-top:1px solid #cab881;padding-top:8px}
+dialog{border:1px solid var(--ink);background:var(--paper);color:var(--ink);width:min(92vw,480px);max-height:85dvh;overflow-y:auto;padding:18px;box-shadow:5px 5px 0 var(--ink)}
+dialog::backdrop{background:#28282290}
+.dialog-head{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--ink);margin-bottom:12px;padding-bottom:4px}
+.dialog-head h2{font-size:25px;letter-spacing:-.04em}
+.close{font-size:26px;padding:0 8px}
+.archive-row{background:transparent;border:none;border-bottom:1px solid var(--line);width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;padding:14px 2px;font-size:14px;font-weight:700}
+.archive-row.current{color:#165f5d}.archive-row .tiny{white-space:nowrap}
+.test-options{border-bottom:1px solid var(--line);padding-bottom:10px;margin-top:4px;font-size:13px;line-height:1.4}
+.test-options label{display:flex;gap:9px;align-items:center;font-weight:700}
+.test-options input{width:19px;height:19px;accent-color:var(--teal)}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.stat{padding:15px 9px;background:#efe0c5;border:1px solid var(--line)}
+.stat strong{font-size:30px;display:block;line-height:1}.stat span{font-size:13px;color:var(--muted)}
+.dialog-copy{font-size:14px;line-height:1.5}
+@media(min-width:600px){.app{max-width:760px}.poster-body{padding:15px}.poster-description{min-height:0}.editor-note{grid-template-columns:110px 1fr}.game-header{grid-template-columns:115px 1fr}.game-open{max-width:570px}.key{height:48px}.court-half{min-height:114px}}
+@media(max-width:360px){.app{padding-inline:10px}.poster-grid{gap:9px}.poster-body{padding:8px}.poster-title{font-size:15px}.poster-description{font-size:12px}.edition-progress{font-size:11px}.dot{width:11px;height:11px}.game-header{grid-template-columns:65px 1fr}.scorebar{gap:5px;font-size:13px}.pair{padding:2px;gap:3px}.columns{gap:3px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* Compact completion: the keyboard and input feedback collapse when Dink is solved. */
+.result{margin-top:13px}
+.result .optimal{overflow-wrap:anywhere}
+.result-actions .action{flex:1}
+.game-open .path{max-height:100px;overflow:auto}
+@media(max-width:480px){
+ .game-header{margin-block:10px 11px}
+ .scorebar{margin-bottom:10px}
+ .court{padding:9px 12px;margin-bottom:10px}
+ .court-half{min-height:87px;gap:6px}
+ .result{padding:12px;margin-top:12px}
+ .result h2{font-size:25px}
+ .result-top{grid-template-columns:58px 1fr;gap:9px}
+}
+
+/* New editorial plates share the original poster palette and sharp ink border. */
+.suspects-art,.cradle-art{aspect-ratio:490 / 419;background-image:url('assets/logic-posters.webp');background-size:200% 100%;background-repeat:no-repeat}
+.suspects-art{background-position:left center;background-color:#d9b647}
+.cradle-art{background-position:right center;background-color:#e78d48}
+.suspects-poster .poster-status{color:#77551e}.cradle-poster .poster-status{color:#24615e}
+.poster-grid{row-gap:16px}
+.edition-progress{gap:4px}.edition-progress .dot{width:11px;height:11px}
+.game-header:has(.suspects-art) h1{font-size:clamp(24px,6.5vw,37px)}
+/* A paper case file, with evidence illustrations rather than an answer hint. */
+.case-notebook{background:#fdf4e1;border:1px solid #8f816a;border-left:5px solid #d1ab59;box-shadow:3px 3px 0 #d9cdb5;padding:13px 13px 9px;position:relative}
+.case-head{display:flex;align-items:center;gap:12px;margin-bottom:9px}
+.case-head h2,.cradle-story h2{font-size:clamp(21px,5.5vw,28px);letter-spacing:-.045em;line-height:1.05;margin-top:3px}
+.case-stamp{width:43px;height:43px;background:#e6c56c;display:grid;place-items:center;flex:none;transform:rotate(-5deg);border:1px solid #94773a}
+.case-stamp img{width:95%;height:95%;object-fit:contain}
+.case-story{font-size:13px;color:#514c40;line-height:1.4;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.case-clues{margin:8px 0 6px;padding-left:23px;display:grid;gap:7px;font-size:14px;line-height:1.33}
+.case-clues li::marker{font-weight:800;color:#946327}
+/* The notebook is now a genuine deduction grid rather than a form.
+   Ruled-out and confirmed choices are independent of puzzle validation. */
+.scratchpad{margin:17px 0 11px;background:#fff6e4;border:1px solid #95866c;box-shadow:2px 2px #d9cdb5;position:relative}
+.scratch-header{display:flex;align-items:center;gap:9px;padding:10px 12px 5px;border-top:3px solid #b18a45}
+.scratch-icon{width:43px;height:43px;object-fit:contain}
+.scratch-header h2{font-size:23px;letter-spacing:-.045em;line-height:1.05}
+.scratch-instructions{font-size:12px;color:#645c4d;margin-top:4px}
+.scratch-key{display:flex;align-items:center;justify-content:center;gap:9px;font-size:12px;padding:4px 8px 10px;flex-wrap:wrap}
+.scratch-key span{display:inline-block;padding:4px 9px;border:1.7px solid transparent;line-height:1.15}
+.case-form{margin:0}
+.scratch-table{border-collapse:collapse;table-layout:fixed;width:100%;font-size:14px}
+.scratch-table th{padding:9px 2px;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:#514735;background:#eddfc3;border-top:1px solid #b3a386;border-bottom:1px solid #b3a386;text-align:center}
+.suspect-column{width:82px}
+.scratch-table td,.scratch-table .scratch-suspect{border-bottom:1px solid #b9a98d;border-right:1px solid #d7c9ad;padding:5px 3px}
+.scratch-table td:last-child{border-right:0}
+.scratch-table tbody tr:last-child td,.scratch-table tbody tr:last-child th{border-bottom:0}
+.scratch-table .scratch-suspect{background:#f1e5cb;border-top:0;font-weight:800;vertical-align:middle;text-transform:none;color:var(--ink);font-size:13px;letter-spacing:-.025em}
+.scratch-table .scratch-suspect{background:#f4ead4;box-shadow:inset 3px 0 var(--suspect-ink,#9d865f)}
+.scratch-suspect[data-suspect="marigold"]{--suspect-ink:#b86c2e}
+.scratch-suspect[data-suspect="winston"]{--suspect-ink:#343631}
+.scratch-suspect[data-suspect="barb"]{--suspect-ink:#438072}
+.scratch-suspect[data-suspect="gary"]{--suspect-ink:#95752f}
+.suspect-initial{display:none;text-decoration:none;font-size:17px;font-weight:900;cursor:default}
+.scratch-cell{vertical-align:top}
+.scratch-choice{display:block;width:100%;min-height:36px;border:1.8px solid transparent;border-radius:2px;background:transparent;color:var(--ink);font:inherit;font-size:13px;line-height:1.14;font-weight:600;text-align:center;padding:5px 3px;white-space:normal;overflow-wrap:normal;touch-action:manipulation;transition:color .1s,background .1s}
+.scratch-choice+ .scratch-choice{margin-top:2px}
+.choice-crossed{color:#827b6b!important;text-decoration:line-through;text-decoration-thickness:1.7px;text-decoration-color:#9c7861;font-weight:400}
+.choice-confirmed{color:#224e48!important;border-color:#39766d!important;border-radius:999px!important;background:#e1ead8!important;font-weight:800!important}
+.scratch-choice:focus:not(:focus-visible){outline:none}
+.scratch-choice:disabled{opacity:1}
+.case-check{width:100%}
+/* Correct deductions get a quiet, dark-ink finish. The incorrect check
+   shakes every confirmation as one set; it conveys no per-cell hints. */
+.case-closed .choice-confirmed{color:#fff6e4!important;border-color:#224e48!important;background:#224e48!important}
+@media(prefers-reduced-motion:no-preference){
+ .scratchpad.deduction-no .choice-confirmed{animation:deduction-no .32s ease-in-out}
+}
+@keyframes deduction-no{0%,100%{transform:translateX(0)}12.5%,62.5%{transform:translateX(-2px)}37.5%,87.5%{transform:translateX(2px)}}
+.case-closed .scratch-choice:not(.choice-confirmed){opacity:.7}
+@media(max-width:520px){
+ .suspect-column{width:35px}
+ .suspect-initial{display:inline-block}.suspect-full{display:none}
+ .scratch-table td,.scratch-table .scratch-suspect{padding:4px 2px}
+ .scratch-table th{font-size:10.5px}
+ .scratch-choice{font-size:clamp(12px,3.3vw,14px);min-height:38px;padding-inline:2px}
+}
+@media(max-width:360px){.suspect-column{width:30px}.scratch-choice{font-size:12px;padding-inline:1px}.scratch-key{gap:3px}}
+.cradle-story{margin:0 0 12px;text-align:center}
+.cradle-story p{font-size:13px;color:#695d4e;margin-top:5px;font-style:italic}
+.cradle-board{width:min(100%,435px);aspect-ratio:1;display:grid;grid-template-columns:repeat(var(--size),minmax(0,1fr));grid-template-rows:repeat(var(--size),minmax(0,1fr));gap:1px;margin:auto;border:3px solid #333833;box-shadow:3px 3px var(--ink);background:#c6bda7;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+.floor-tile{position:relative;background:#f9efdb;border:0;min-width:0;min-height:0;padding:0;display:grid;place-items:center;overflow:visible;touch-action:none}
+.floor-tile:focus-visible{outline-offset:-3px;z-index:3}
+.floor-tile:disabled{opacity:1;cursor:default}
+.tile-contents{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:2}
+/* Art, not UI geometry: cropped transparent WebP editorial sprites. */
+.board-piece{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;display:block;pointer-events:none;user-select:none;position:absolute;inset:0;margin:auto}
+.piece-marigold,.piece-winston,.piece-plant{width:108%;height:108%;inset:-4%}
+.piece-orange-bed,.piece-black-bed{width:96%;height:96%;inset:2%}
+.piece-yarn,.piece-stool,.piece-mouse,.piece-book,.piece-basket,.piece-turtle{width:92%;height:92%;inset:4%}
+.trail-orange{--trail:#d78943}.trail-black{--trail:#303330}
+/* Pawprints are the sole path representation. Every floor tile has the same paper color. */
+.trail-tip.trail-active::after{content:'';width:48%;height:48%;position:absolute;z-index:3;border:2px dashed #2e716b;border-radius:50%;pointer-events:none}
+.trail-paw{display:block;position:absolute;z-index:1;pointer-events:none;left:var(--paw-x);top:var(--paw-y);width:35%;height:35%;transform:translate(-50%,-50%) rotate(var(--paw-angle));background-color:var(--trail);mask:url('assets/paw.svg') center / contain no-repeat;-webkit-mask:url('assets/paw.svg') center / contain no-repeat}
+.cradle-instructions{font-size:13px;text-align:center;line-height:1.35;color:#605c50;max-width:435px;margin:7px auto 0}
+@media(max-width:380px){.edition-bar{gap:4px}.edition-progress{font-size:11px;gap:3px}.edition-progress .dot{width:9px;height:9px}.case-notebook{padding:11px 10px 8px}.case-clues{font-size:13px}}
+.suspects-art,.cradle-art{aspect-ratio:1 / 1;background-size:200% auto}
+.suspects-art{background-position:left 52%}.cradle-art{background-position:right 52%}
+
+/* Reverse is a genuine shot, not a free undo. */
+.reverse-bar{max-width:490px;margin:5px auto 0;display:flex;justify-content:flex-end}
+.reverse-shot{border:0;background:transparent;color:#335f59;font-weight:800;font-size:13px;padding:5px 7px;min-height:39px;display:flex;gap:5px;align-items:center;touch-action:manipulation}
+.reverse-shot>span:first-child{font-size:21px;line-height:1}
+.reverse-cost{font-size:11px;color:#635a47;border:1px solid #b7ab91;padding:1px 4px;border-radius:3px}
+.cradle-board{width:min(100%,465px);border:2px solid #4a4b41;background:#d2c8b1}
+.floor-tile{background:#faf0dd}
+.cradle-instructions{max-width:460px}
