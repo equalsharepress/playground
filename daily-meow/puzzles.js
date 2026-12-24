@@ -1,6 +1,6 @@
 /* Curated calendar: Christmas launch through February 2027. */
 globalThis.MEOW_EDITIONS = [
-  {"date":"2026-12-25","purr":{"words":["GINGER","SPICES"],"clues":["The root of a good snap","They rack up a lot of flavor"],"order":[3,5,1,4,0,2]},"dink":["moon","star"]},
+  {"date":"2026-12-25","purr":{"words":["GINGER","SPICES"],"clues":["The root of a good snap","They rack up a lot of flavor"],"order":[3,5,1,4,0,2]},"dink":["dink","bell"]},
   {"date":"2026-12-26","purr":{"words":["WINDOW","GARDEN"],"clues":["Birdwatching can be such a pane","A plot that thickens after rain"],"order":[2,5,4,0,3,1]},"dink":["bird","nest"]},
   {"date":"2026-12-27","purr":{"words":["BLOSSOM","ORCHARD"],"clues":["The opening act of a fruit tree","A plot with a fruitful ending"],"order":[5,3,0,4,6,2,1]},"dink":["rice","corn"]},
   {"date":"2026-12-28","purr":{"words":["MITTENS","SCARVES"],"clues":["Pairs who lend a hand but have only one thumb apiece","Things that help you wrap up winter"],"order":[4,0,5,1,3,6,2]},"dink":["seed","soil"]},
