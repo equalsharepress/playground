@@ -264,10 +264,21 @@ assert.equal(og('picnic-menu').children.length,1);
 assert.equal(or('choosePicnicDish("cider")'),false);or('chatBadger()');
 assert(og('picnic-note').textContent.includes('crisp apples'));or('chatBadger()');assert(og('picnic-note').textContent.includes('lovely spot'));
 assert.equal(or('JSON.stringify([state.leaves,state.pantry,state.cooked])'),beforePicnic);
-or('state.cooked.cider=1;choosePicnicDish("cider")');assert.equal(og('picnic-menu').children.length,2);
+// Finish actual meals in the kitchen; the next picnic presents only those
+// new dishes, newest first, while keeping cumulative recipe rewards intact.
+or('openTab("kitchen");state.pantry.apples=3;state.pantry.berries=4;chooseRecipe("cider");addIngredient("apples");addIngredient("staples");stir();stir();stir();chooseRecipe("crumble");addIngredient("berries");addIngredient("berries");addIngredient("staples");stir();stir();stir();chooseRecipe("cider");addIngredient("apples");addIngredient("staples");stir();stir();stir()');
+assert.equal(or('state.pendingDishes.join()'),'crumble,cider');
+const beforeSecondPicnic=or('JSON.stringify([state.leaves,state.pantry,state.cooked])');
+assert(or('openPicnic()'));assert.equal(og('picnic-menu').children.length,3);
+assert.equal(or('state.picnicDish'),'cider');assert.equal(or('state.pendingDishes.length'),0);
+assert.equal(og('picnic-world').querySelectorAll('.picnic-dish').length,3);
+assert(og('picnic-world').querySelectorAll('.picnic-dish').some(el=>el.dataset.sprite==='food-apples'));
+assert(or('choosePicnicDish("crumble")'));assert.equal(or('state.picnicDish'),'crumble');
+assert(or('choosePicnicDish("cider")'));assert.equal(or('JSON.stringify([state.leaves,state.pantry,state.cooked])'),beforeSecondPicnic);
 const storedPicnic=harness(JSON.parse(o.store['fox-and-fern.high-lake.v1']));
 assert(storedPicnic.run('state.picnicUnlocked && state.picnicVisited'));assert.equal(storedPicnic.run('state.picnicDish'),'cider');
 assert(or('walkTableTop()'));assert.equal(or('state.round.found.length'),0);assert.equal(og('forage').hidden,false);
+assert(or('openPicnic()'));assert.equal(og('picnic-menu').children.length,1);assert.equal(or('state.picnicDish'),null);assert.equal(or('choosePicnicDish("cider")'),false);assert.equal(or('state.cooked.cider'),2);
 or('state.ambient=true;openTab("haven");setSeason("winter")');assert.equal(or('soundtrack()'),'winter');
 or('setSeason("summer")');assert.equal(or('soundtrack()'),'shore');
 or('openTab("kitchen")');assert.equal(or('soundtrack()'),'hearth');
@@ -354,7 +365,7 @@ assert.equal(r8('state.woodlandFinds.acorn'),1);assert.equal(r8('state.woodlandF
 g8('haven-world').children.find(el=>el.dataset.build==='chipmunk').onclick();const chip8=g8('haven-message').children[1].children[2];assert(chip8.textContent.includes('acorn'));chip8.onclick();
 assert.equal(r8('state.leaves'),beforeGifts+8);assert.equal(r8('state.woodlandFinds.acorn'),0);
 assert(r8('!document.getElementById("haven-world").querySelectorAll(".shimmer").length'));
-r8('state.picnicUnlocked=true;state.cooked={soup:1,crumble:1,pie:1,cider:1};openPicnic()');
+r8('state.picnicUnlocked=true;state.cooked={soup:1,crumble:1,pie:1,cider:1};state.pendingDishes=["soup","crumble","pie","cider"];openPicnic()');
 for(const [dish,needle] of [['soup','garden greens'],['crumble','oat topping'],['pie','pot pie'],['cider','spiced cider']]){assert(r8('choosePicnicDish("'+dish+'")'));assert(g8('picnic-note').textContent.includes(needle));r8('chatBadger()');assert(g8('picnic-note').textContent.includes(needle))}
 assert(r8('!trailById("tabletop").pool.includes("badger")'));
 assert(r8('(()=>{const old=freshRound("tabletop",true);delete old.layoutVersion;const original=old.items.find(x=>!old.targets.includes(x.id));original.id="badger";const normalized=normalizeRound(old,"tabletop");return validRound(normalized,"tabletop")&&!normalized.items.some(x=>x.id==="badger")&&normalized.targets.join()===old.targets.join()})()'));
@@ -396,19 +407,28 @@ assert.equal(r9('state.leaves'),preBouquet+12);assert.equal(r9('state.bouquets')
 const n9saved=harness(JSON.parse(n9.store['fox-and-fern.high-lake.v1']));
 assert(n9saved.run('state.renovations.clinic&&state.renovations.garden&&state.renovations.vegetables&&state.bouquets===2&&state.lastBouquet.length===4'));
 n9saved.run('openTab("refuge")');assert(n9saved.run('bouquetServed'));assert.equal(n9saved.get('new-bouquet').hidden,false);
-// God mode opens all trails, matures gardens, fills inventory, safely survives a same-tab reload,
+// God mode opens ordinary trails but keeps Badger and story gates, matures gardens, fills inventory, safely survives a same-tab reload,
 // and never writes sandbox points, ingredients or builds into the real save.
 const god=harness(),gr=god.run,gg=god.get;
 gr('state.leaves=27;save()');const norm=god.store['fox-and-fern.high-lake.v1'];
 assert(gr('toggleTestMode()'));assert(!gg('test-indicator').hidden);
-assert(gr('state.leaves>=10000&&trails.every(trailUnlocked)&&state.picnicUnlocked&&Object.values(state.pantry).every(n=>n===99)&&Object.values(state.flowers).every(n=>n===99)'));
+assert(gr('state.leaves>=10000&&trails.filter(t=>t.id!=="tabletop").every(trailUnlocked)&&!trailUnlocked(trailById("tabletop"))&&!metBadger()&&!state.picnicUnlocked&&Object.values(state.pantry).every(n=>n===99)&&Object.values(state.flowers).every(n=>n===99)'));
+assert(!gr('openPicnic()'));assert(!gr('switchTrail("tabletop")'));
+gr('openTab("haven")');assert(gg('friend-outing').hidden);
+assert(gr('switchTrail("orchard")'));assert(gr('state.round.targets.includes("badger")'));
+gr('gather("badger",{classList:{add(){},remove(){}}});openTab("haven")');
+assert(gr('metBadger()&&trailUnlocked(trailById("tabletop"))&&!state.picnicUnlocked'));
+assert(gg('friend-outing').children[1].textContent.includes('Hike Table Top'));
+assert(gr('walkTableTop()'));assert(!gr('openPicnic()'));
+gr('state.round.targets.forEach(id=>gather(id,{classList:{add(){},remove(){}}}))');
+assert(gr('state.picnicUnlocked&&openPicnic()'));assert.equal(gg('picnic-menu').children.length,1);
 gr('openTab("haven")');gg('buildings').children.find(el=>el.id==='build-vegetables').children[2].onclick();
 assert(gr('gardenAge()>=2&&canHarvest()&&renovate("vegetables")'));assert.equal(god.store['fox-and-fern.high-lake.v1'],norm);
 gr('switchTrail("canoe");save()');
 const reloadedGod=harness(JSON.parse(norm),false,god.session);
-assert(reloadedGod.run('testMode&&state.activeTrail==="canoe"&&state.renovations.vegetables'));
+assert(reloadedGod.run('testMode&&state.activeTrail==="canoe"&&state.renovations.vegetables&&state.picnicUnlocked&&metBadger()'));
 reloadedGod.run('document.getElementById("reset").onclick()');
-assert(reloadedGod.run('testMode&&state.leaves>=10000'));assert.equal(reloadedGod.store['fox-and-fern.high-lake.v1'],norm);
+assert(reloadedGod.run('testMode&&state.leaves>=10000&&!metBadger()&&!state.picnicUnlocked'));assert.equal(reloadedGod.store['fox-and-fern.high-lake.v1'],norm);
 assert.equal(reloadedGod.run('toggleTestMode()'),false);assert.equal(reloadedGod.run('state.leaves'),27);assert.equal(reloadedGod.run('state.built.length'),0);
 assert.equal(reloadedGod.store['fox-and-fern.high-lake.v1'],norm);assert.equal(Object.keys(god.session).length,0);
 console.log('v0.9: new trail unlocks/iris and shoreline positions, default settings, seasonal crops and recipes, greenhouse and flower yields, all habitat upgrades, bouquet consume-on-finish and persistence, reversible isolated testing sandbox passed.');
@@ -462,3 +482,28 @@ for(const asset of ['refuge-room.webp','refuge-winter-window.webp','refuge-vase.
  const data=fs.readFileSync(require('path').join(__dirname,'..',asset));assert.equal(data.toString('ascii',0,4),'RIFF');assert.equal(data.toString('ascii',8,12),'WEBP');
 }
 console.log('1.0: progressive locked-trail reveal at every stage, hidden tree, exact-once build and seasonal skins, separate persisted scenery settings, winter refuge view and anchored flower sprites, persisted bouquet, and new WebP assets passed.');
+
+// Cover does not alter leaves or progress, and offers a resume label when appropriate.
+const cover=harness(),cv=cover.run,cg=cover.get;
+assert.equal(cg('splash-start').textContent,'Begin your adventure');
+cg('splash-start').onclick();assert(cg('splash').hidden&&!cg('game-app').hidden);
+cv('state.leaves=25;save()');const resumeCover=harness(JSON.parse(cover.store['fox-and-fern.high-lake.v1']));
+assert.equal(resumeCover.get('splash-start').textContent,'Continue your adventure');
+// Legacy saves retain their recipe history. First picnics can use old cooked dishes;
+// after a visited picnic, old recipes are not replayed.
+const legacyDish=JSON.parse(cover.store['fox-and-fern.high-lake.v1']);delete legacyDish.pendingDishes;delete legacyDish.picnicDishes;
+legacyDish.cooked={soup:2,cider:1};legacyDish.picnicVisited=false;
+assert(harness(legacyDish).run('state.pendingDishes.join()==="soup,cider"&&state.cooked.soup===2'));
+legacyDish.picnicVisited=true;
+assert(harness(legacyDish).run('state.pendingDishes.length===0&&state.cooked.soup===2'));
+// An advanced real save can test the first meeting again without changing real progress.
+const advanced=harness(),advRun=advanced.run;
+advRun('state.trips=15;state.leaves=400;state.discoveries.push("badger");state.built.push("cottage");state.renovations.cottage=true;state.picnicUnlocked=true;state.picnicVisited=true;state.cooked.cider=4;save()');
+const advancedSaved=advanced.store['fox-and-fern.high-lake.v1'];
+assert(advRun('toggleTestMode()&&!metBadger()&&!state.renovations.cottage&&!state.picnicUnlocked'));
+assert(advRun('switchTrail("orchard")&&state.round.targets.includes("badger")'));
+assert.equal(advRun('toggleTestMode()'),false);
+assert(advRun('metBadger()&&state.picnicUnlocked&&state.renovations.cottage&&state.cooked.cider===4'));
+assert.equal(advanced.store['fox-and-fern.high-lake.v1'],advancedSaved);
+for(const asset of ['splash-cover.webp','friendship-tree-summer.webp'])assert(fs.existsSync(require('path').join(__dirname,'..',asset)));
+console.log('1.1: personalized cover, persistent chronological picnic basket and no-repeat meals, apples, Badger story gates in sandbox, original save preserved, and legacy meal migration passed.');

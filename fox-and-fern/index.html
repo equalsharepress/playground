@@ -206,10 +206,36 @@ img[data-sprite]:not([src]),.item:has(img[data-sprite]:not([src])),.map-marker:h
 .refuge-vase{z-index:3;translate:-50% -100%;filter:drop-shadow(0 2px 1px #47381e45)}
 .refuge-bouquet{position:absolute;inset:0 0 auto;width:100%;height:var(--mouth-y);overflow:hidden;pointer-events:none;z-index:4}
 .refuge-bouquet .bouquet-stem{position:absolute;top:100%;left:var(--sx);width:var(--sw);aspect-ratio:1;object-fit:contain;translate:-50% -97.5%;transform-origin:50% 97.5%;transform:rotate(var(--angle));pointer-events:none;filter:drop-shadow(0 .6px .7px #47381e38)}
+/* A storybook cover, with a little movement and no story spoilers. */
+.splash{position:relative;isolation:isolate;max-width:530px;margin:0 auto;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;text-align:center;overflow:hidden;color:#fff4df;background:#374d38 url('splash-cover.webp') center center/cover no-repeat;box-shadow:0 0 48px #54604530;padding:max(28px,env(safe-area-inset-top)) 18px max(26px,calc(env(safe-area-inset-bottom) + 16px))}
+.splash::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#f7efdcdc 0%,#f7efdc88 17%,transparent 36%,transparent 56%,#263b2d85 75%,#23362de8 100%)}
+.splash-title{color:#344a34;text-shadow:0 1px 2px #fff7db9c}
+.splash h1{font-size:clamp(48px,12vw,76px);line-height:.98;letter-spacing:-2.8px;color:inherit}
+.splash-title p{font:italic clamp(19px,4.5vw,25px)/1.35 Georgia,serif;margin-top:10px}
+.splash-dedication{position:relative;z-index:2;margin-top:10px;text-shadow:0 1px 4px #15231b}
+.splash-dedication p{font:italic clamp(16px,4.4vw,20px)/1.45 Georgia,serif}
+.splash-dedication .dedication-name{font:normal 22px/1.4 Georgia,serif;margin-bottom:4px}
+.splash-dedication .dedication-signature{font:italic 14px/1.5 Georgia,serif;margin-top:4px;opacity:.92}
+.splash-start{margin-top:18px;min-height:52px;min-width:190px;padding:12px 28px;border:1px solid #e1d6a9;border-radius:32px;background:#f3e8c9;color:#344b35;font:600 17px Georgia,serif;box-shadow:0 3px 16px #132a2180}
+.splash-start:hover,.splash-start:focus-visible{background:#fff4db}
+.splash-spark{pointer-events:none;position:absolute;left:var(--left);top:var(--top);width:5px;height:5px;border-radius:50%;background:#fff4b2;box-shadow:0 0 9px 2px #e9dc8f;opacity:0;z-index:1}
+.splash[data-scenery="on"] .splash-spark{animation:splash-glimmer 6s ease-in-out infinite;animation-delay:var(--delay)}
+@keyframes splash-glimmer{0%,100%{opacity:0;transform:translate(0,7px)}45%{opacity:.8;transform:translate(6px,-6px)}}
+@media (min-width:540px){.splash{margin:15px auto;min-height:calc(100svh - 30px);border-radius:22px}}
+@media (max-height:600px){.splash{padding-top:14px;padding-bottom:14px}.splash h1{font-size:48px}.splash-title p{margin-top:3px}.splash-dedication p{font-size:15px}.splash-dedication .dedication-name{font-size:19px}.splash-start{margin-top:8px}}
+@media(prefers-reduced-motion:reduce){.splash-spark{animation:none!important;opacity:0}}
 </style>
 </head>
 <body>
-<div class="app">
+<section class="splash" id="splash" aria-labelledby="splash-title" data-scenery="on">
+ <div class="splash-title"><h1 id="splash-title">Fox &amp; Fern</h1><p>Adventures at High Lake</p></div>
+ <span class="splash-spark" style="--left:16%;--top:40%;--delay:-1s" aria-hidden="true"></span>
+ <span class="splash-spark" style="--left:81%;--top:49%;--delay:-3s" aria-hidden="true"></span>
+ <span class="splash-spark" style="--left:29%;--top:64%;--delay:-4.5s" aria-hidden="true"></span>
+ <span class="splash-spark" style="--left:72%;--top:32%;--delay:-2s" aria-hidden="true"></span>
+ <div class="splash-dedication"><p class="dedication-name">For Laura, with love.</p><p>A little piece of High Lake,<br>wherever you may be.</p><p class="dedication-signature">Merry Christmas · Kyle</p><button class="splash-start" id="splash-start" type="button">Begin your adventure</button></div>
+</section>
+<div class="app" id="game-app" hidden>
 <header>
 <img class="foxmark" id="foxmark" alt="">
 <div><h1>Fox &amp; Fern</h1><div class="subtitle">Adventures at High Lake</div></div>
@@ -253,9 +279,9 @@ img[data-sprite]:not([src]),.item:has(img[data-sprite]:not([src])),.map-marker:h
 <section id="journal" class="panel" aria-label="Journal" hidden>
 <div class="scene-heading"><div><h2>Woodland journal</h2><p>A record of your small discoveries.</p></div><span class="pill" id="journal-progress">0 / 60</span></div>
 <p class="journal-intro">A little field journal of treasures and wildlife sightings. Leave plenty behind, and enjoy the woods.</p>
-<details class="journal-settings"><summary>Trail &amp; game settings</summary><button class="secondary" id="sound-toggle" aria-pressed="true">Sound effects: on</button><button class="secondary" id="ambient-toggle" aria-pressed="true">Environmental sound: on</button><button class="secondary" id="motion-toggle" aria-pressed="true">Animal motion: on</button><button class="secondary" id="scenery-toggle" aria-pressed="true">Scenery animation: on</button><p>Environmental sounds play gently in the scenes, not while browsing the journal. Animal motion is optional. Scenery animation controls falling snow, autumn leaves and twinkling lights. Clues reveal a target but do not earn its four leaves; the six-leaf walk bonus remains.</p><p>Pinch to zoom and drag to explore. On a computer, use Ctrl/⌘ + scroll or double-click an empty part of the painting; keyboard +, −, 0 and arrow keys also work with the scene focused.</p><button class="secondary" id="test-toggle" aria-pressed="false">God mode (testing): off</button><p>God mode unlocks all trails and supplies in a separate temporary adventure. Turn it off to return to your own game.</p><button class="secondary" id="reset">Reset game progress</button></details>
+<details class="journal-settings"><summary>Trail &amp; game settings</summary><button class="secondary" id="sound-toggle" aria-pressed="true">Sound effects: on</button><button class="secondary" id="ambient-toggle" aria-pressed="true">Environmental sound: on</button><button class="secondary" id="motion-toggle" aria-pressed="true">Animal motion: on</button><button class="secondary" id="scenery-toggle" aria-pressed="true">Scenery animation: on</button><p>Environmental sounds play gently in the scenes, not while browsing the journal. Animal motion is optional. Scenery animation controls falling snow, autumn leaves and twinkling lights. Clues reveal a target but do not earn its four leaves; the six-leaf walk bonus remains.</p><p>Pinch to zoom and drag to explore. On a computer, use Ctrl/⌘ + scroll or double-click an empty part of the painting; keyboard +, −, 0 and arrow keys also work with the scene focused.</p><button class="secondary" id="test-toggle" aria-pressed="false">God mode (testing): off</button><p>God mode supplies leaves, ingredients and ordinary trail unlocks in a separate temporary adventure. Discover Badger in the orchard and finish Table Top to unlock the picnic normally. Turn it off to return to your own game.</p><button class="secondary" id="reset">Reset game progress</button></details>
 <div class="journal-grid" id="journal-grid"></div>
-<div class="about"><p>Fox &amp; Fern · Prototype 1.0 · Progress stays in this browser. The illustrations are not a guide to identifying or eating wild plants or fungi.</p></div>
+<div class="about"><p>Fox &amp; Fern · Prototype 1.1 · Progress stays in this browser. The illustrations are not a guide to identifying or eating wild plants or fungi.</p></div>
 </section>
 </main>
 <nav aria-label="Game areas" role="tablist"><button role="tab" aria-selected="true" data-tab="forage"><img id="nav-forage" alt="">Forage</button><button role="tab" aria-selected="false" data-tab="haven"><img id="nav-haven" alt="">Haven</button><button role="tab" aria-selected="false" data-tab="journal"><img id="nav-journal" alt="">Journal</button></nav>
@@ -392,7 +418,8 @@ function loadPaintedArt(){
  load('iris-vase.webp',grid(['blueflag','flower-vase'],2,1));
  load('refuge-vase.webp',grid(['refuge-vase'],1,1));
  load('bouquet-stems.webp',grid(['stem-violet','stem-susan','stem-clover','stem-aster'],4,1));
- load('friendship-tree.webp',grid(['friendship-tree','winter-friendship-tree'],2,1));
+ load('friendship-tree.webp',a=>({ 'winter-friendship-tree':grid(['friendship-tree','winter-friendship-tree'],2,1)(a)['winter-friendship-tree']}));
+ load('friendship-tree-summer.webp',grid(['friendship-tree'],1,1));
  load('new-habitats.webp',a=>Object.fromEntries(['hammock','vegetables','turtleshore'].map((id,i)=>{let x0=Math.round(i*a.naturalWidth/3),x1=Math.round((i+1)*a.naturalWidth/3);return[id,[x0,0,x1-x0,a.naturalHeight]]})));
 }
 function cameraMath(z,x,y,maxZoom=4.3){z=Math.min(maxZoom,Math.max(1,z));return{z,x:Math.min(0,Math.max(1-z,x)),y:Math.min(0,Math.max(1-z,y))}}
@@ -654,7 +681,7 @@ function freshRound(trailId='mosswood',seenBadger=false){
  const food=t.mustFood||shuffle(pool.filter(id=>foodMap[id]))[0],required=[...new Set([special,food].filter(Boolean))],ids=shuffle([...required,...shuffle(pool.filter(id=>!required.includes(id))).slice(0,15-required.length)]),targets=shuffle([...required,...shuffle(ids.filter(id=>!required.includes(id))).slice(0,6-required.length)]);
  return{trail:trailId,layoutVersion:8,targets,found:[],hinted:[],items:placeItems(ids,t),rewarded:false};
 }
-function initial(){const round=freshRound();return{leaves:0,discoveries:[],built:[],trips:0,renovations:{},activeTrail:'mosswood',rounds:{mosswood:round},round,sound:true,motion:true,scenery:true,season:'summer',builtAt:{},pantry:emptyPantry(),woodlandFinds:{acorn:0,pinecone:0},cooked:{},harvestReady:0,greenhouseReady:0,flowers:emptyFlowers(),flowerReady:0,bouquets:0,lastBouquet:[],ambient:true,picnicUnlocked:false,picnicVisited:false,picnicDish:null}}
+function initial(){const round=freshRound();return{leaves:0,discoveries:[],built:[],trips:0,renovations:{},activeTrail:'mosswood',rounds:{mosswood:round},round,sound:true,motion:true,scenery:true,season:'summer',builtAt:{},pantry:emptyPantry(),woodlandFinds:{acorn:0,pinecone:0},cooked:{},harvestReady:0,greenhouseReady:0,flowers:emptyFlowers(),flowerReady:0,bouquets:0,lastBouquet:[],ambient:true,picnicUnlocked:false,picnicVisited:false,picnicDish:null,pendingDishes:[],picnicDishes:[]}}
 function validRound(r,trail='mosswood'){const t=trailById(trail),known=id=>t.pool.includes(id)||(trail==='tabletop'&&id==='badger');return !!(r&&(!r.trail||r.trail===trail)&&Array.isArray(r.targets)&&r.targets.length===6&&new Set(r.targets).size===6&&r.targets.every(known)&&Array.isArray(r.found)&&new Set(r.found).size===r.found.length&&r.found.every(id=>r.targets.includes(id))&&Array.isArray(r.items)&&r.items.length===15&&new Set(r.items.map(i=>i.id)).size===15&&r.targets.every(id=>r.items.some(i=>i.id===id))&&r.items.every(i=>known(i.id)&&[i.x,i.y,i.r,i.s].every(Number.isFinite)&&i.x>=0&&i.x<=100&&i.y>=0&&i.y<=100&&i.s>0)&&typeof r.rewarded==='boolean'&&r.rewarded===(r.found.length===6))}
 function valid(s){const known=id=>Object.hasOwn(data,id),t=trailById(s?.activeTrail||'mosswood');return !!(s&&Number.isSafeInteger(s.leaves)&&s.leaves>=0&&Number.isSafeInteger(s.trips)&&s.trips>=0&&Array.isArray(s.discoveries)&&s.discoveries.every(known)&&Array.isArray(s.built)&&s.built.every(id=>upgrades.some(b=>b.id===id))&&t&&t.unlockAt<=s.trips&&validRound(s.round,t.id))}
 function normalizeRound(r,trail){
@@ -673,12 +700,20 @@ function normalizeRound(r,trail){
  return round;
 }
 function woodlandSave(s){return Object.fromEntries(['acorn','pinecone'].map(id=>[id,s.woodlandFinds?countOrZero(s.woodlandFinds[id]):s.discoveries.includes(id)?1:0]))}
+function orderedDishes(ids){return Array.isArray(ids)?[...new Set(ids.filter(id=>recipeById(id)).reverse())].reverse():[]}
+function picnicSave(s){
+ // A legacy save knows lifetime recipe counts, not preparation order. Only carry
+ // those dishes into an unvisited first picnic; never replay already shared food.
+ const legacy=recipes.filter(r=>s.cooked?.[r.id]>0).map(r=>r.id);
+ return{pendingDishes:Array.isArray(s.pendingDishes)?orderedDishes(s.pendingDishes):s.picnicVisited?[]:legacy,
+ picnicDishes:orderedDishes(s.picnicDishes)};
+}
 function restore(s){if(!valid(s))return null;const activeTrail=s.activeTrail||'mosswood',rounds={};for(const t of trails){if(t.unlockAt<=s.trips&&validRound(s.rounds?.[t.id],t.id))rounds[t.id]=normalizeRound(s.rounds[t.id],t.id)}
- rounds[activeTrail]=normalizeRound(s.round,activeTrail);return{...s,...kitchenSave(s),woodlandFinds:woodlandSave(s),flowers:Object.fromEntries(flowerKeys.map(id=>[id,s.flowers?countOrZero(s.flowers[id]):s.discoveries.includes(id)?1:0])),flowerReady:countOrZero(s.flowerReady),greenhouseReady:countOrZero(s.greenhouseReady),bouquets:countOrZero(s.bouquets),lastBouquet:Array.isArray(s.lastBouquet)?s.lastBouquet.filter(id=>flowerKeys.includes(id)).slice(0,4):[],activeTrail,rounds,round:rounds[activeTrail],sound:s.sound!==false,motion:s.motion!==false,scenery:s.scenery!==false,renovations:Object.fromEntries(['cottage','vegetables','garden','clinic'].filter(id=>s.built.includes(id)&&s.renovations?.[id]===true).map(id=>[id,true])),ambient:s.ambient!==false,picnicUnlocked:s.picnicUnlocked===true,picnicVisited:s.picnicVisited===true,picnicDish:recipeById(s.picnicDish)&&s.cooked?.[s.picnicDish]>0?s.picnicDish:null,season:seasonById(s.season)?s.season:'summer',builtAt:Object.fromEntries(s.built.map(id=>[id,Number.isSafeInteger(s.builtAt?.[id])&&s.builtAt[id]>=-2&&s.builtAt[id]<=s.trips?s.builtAt[id]:s.trips-2]))}}
+ rounds[activeTrail]=normalizeRound(s.round,activeTrail);return{...s,...kitchenSave(s),...picnicSave(s),woodlandFinds:woodlandSave(s),flowers:Object.fromEntries(flowerKeys.map(id=>[id,s.flowers?countOrZero(s.flowers[id]):s.discoveries.includes(id)?1:0])),flowerReady:countOrZero(s.flowerReady),greenhouseReady:countOrZero(s.greenhouseReady),bouquets:countOrZero(s.bouquets),lastBouquet:Array.isArray(s.lastBouquet)?s.lastBouquet.filter(id=>flowerKeys.includes(id)).slice(0,4):[],activeTrail,rounds,round:rounds[activeTrail],sound:s.sound!==false,motion:s.motion!==false,scenery:s.scenery!==false,renovations:Object.fromEntries(['cottage','vegetables','garden','clinic'].filter(id=>s.built.includes(id)&&s.renovations?.[id]===true).map(id=>[id,true])),ambient:s.ambient!==false,picnicUnlocked:s.picnicUnlocked===true||rounds.tabletop?.rewarded===true,picnicVisited:s.picnicVisited===true,picnicDish:picnicSave(s).picnicDishes.includes(s.picnicDish)?s.picnicDish:null,season:seasonById(s.season)?s.season:'summer',builtAt:Object.fromEntries(s.built.map(id=>[id,Number.isSafeInteger(s.builtAt?.[id])&&s.builtAt[id]>=-2&&s.builtAt[id]<=s.trips?s.builtAt[id]:s.trips-2]))}}
 let state=initial(),saveOK=true,testMode=false,normalState=null;
 const TEST_KEY=KEY+'.test-sandbox';
 try{let saved=localStorage.getItem(KEY);if(saved){let parsed=restore(JSON.parse(saved));if(parsed)state=parsed}}catch(e){saveOK=false}
-try{if(typeof sessionStorage!=='undefined'){const raw=sessionStorage.getItem(TEST_KEY),sandbox=raw&&restore(JSON.parse(raw));if(sandbox){normalState=state;state=sandbox;testMode=true}}}catch(e){}
+try{if(typeof sessionStorage!=='undefined'){const raw=sessionStorage.getItem(TEST_KEY),sandbox=raw&&restore(JSON.parse(raw));if(sandbox){normalState=state;state=sandbox;testMode=true;if(!sandbox.testStoryReset)resetTestStory()}}}catch(e){}
 function save(){state.rounds[state.activeTrail]=state.round;if(testMode){try{if(typeof sessionStorage!=='undefined')sessionStorage.setItem(TEST_KEY,JSON.stringify(state))}catch(e){}return}try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){saveOK=false}if(!saveOK)$('questline').textContent='Progress is available for this session only.'}
 let audioCtx;
 function playSound(type='find'){if(!state.sound)return;try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;audioCtx??=new Audio();if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});const now=audioCtx.currentTime,notes=type==='complete'?[523.25,659.25,783.99]:type==='build'?[392,523.25,659.25]:[587.33,783.99];notes.forEach((hz,i)=>{const osc=audioCtx.createOscillator(),g=audioCtx.createGain(),t=now+i*.12;osc.type='sine';osc.frequency.value=hz;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.038,t+.025);g.gain.exponentialRampToValueAtTime(.0001,t+.26);osc.connect(g);g.connect(audioCtx.destination);osc.start(t);osc.stop(t+.28)})}catch(e){/* Silence is always acceptable. */}}
@@ -703,8 +738,8 @@ function syncAmbient(gesture=false){
   if(ambientPlayer.paused)ambientPlayer.play().catch(()=>{});
  }catch(e){/* Optional ambience must never interrupt the game. */}
 }
-document.addEventListener?.('pointerdown',()=>syncAmbient(true),{passive:true});
-document.addEventListener?.('keydown',()=>syncAmbient(true));
+document.addEventListener?.('pointerdown',()=>{if($('splash').hidden)syncAmbient(true)},{passive:true});
+document.addEventListener?.('keydown',()=>{if($('splash').hidden)syncAmbient(true)});
 document.addEventListener?.('visibilitychange',()=>syncAmbient());
 function renderSound(){$('sound-toggle').textContent='Sound effects: '+(state.sound?'on':'off');$('sound-toggle').setAttribute('aria-pressed',String(state.sound));$('ambient-toggle').textContent='Environmental sound: '+(state.ambient?'on':'off');$('ambient-toggle').setAttribute('aria-pressed',String(state.ambient));$('motion-toggle').textContent='Animal motion: '+(state.motion?'on':'off');$('motion-toggle').setAttribute('aria-pressed',String(state.motion));$('forest-world').dataset.motion=$('haven-world').dataset.motion=state.motion?'on':'off';$('scenery-toggle').textContent='Scenery animation: '+(state.scenery?'on':'off');$('scenery-toggle').setAttribute('aria-pressed',String(state.scenery));$('forest-world').dataset.scenery=$('haven-world').dataset.scenery=state.scenery?'on':'off';$('test-toggle').textContent='God mode (testing): '+(testMode?'on':'off');$('test-toggle').setAttribute('aria-pressed',String(testMode));$('test-indicator').hidden=!testMode}
 $('sound-toggle').onclick=()=>{state.sound=!state.sound;renderSound();save();if(state.sound)playSound()};
@@ -911,19 +946,27 @@ function renderHaven(arriving=null,keepMessage=false){
  }
  if(metBadger()&&state.built.length){
   const shared=state.renovations.cottage;
-  m.append(marker({id:'badger',name:'Badger',x:shared?47:86,y:shared?73:70,base:13,flip:shared?1:-1,note:'Shall we have a picnic?'},true))
+  m.append(marker({id:'badger',name:'Badger',x:shared?47:86,y:shared?73:70,base:13,flip:shared?1:-1,note:'Lovely to see you, Fern!'},true))
  }
  const outing=$('friend-outing');outing.hidden=!metBadger();outing.replaceChildren();
- if(metBadger()){outing.append(image('badger'));const label=document.createElement('span');label.textContent=state.picnicUnlocked?'Picnic with Badger ›':state.trips>=10?'Hike Table Top with Badger ›':'Say hello to Badger';outing.append(label);outing.onclick=()=>state.picnicUnlocked?openPicnic():state.trips>=10?walkTableTop():showBadgerGreeting()}
+ if(metBadger()){outing.append(image('badger'));const label=document.createElement('span');label.textContent=state.picnicUnlocked?'Picnic with Badger ›':trailUnlocked(trailById('tabletop'))?'Hike Table Top with Badger ›':'Say hello to Badger';outing.append(label);outing.onclick=()=>state.picnicUnlocked?openPicnic():trailUnlocked(trailById('tabletop'))?walkTableTop():showBadgerGreeting()}
  makeAmbient(m,season.id,true);
 }
-function showBadgerGreeting(){showHavenMessage('badger','Badger',state.renovations.cottage?'It’s lovely sharing a home with you, Fern. Shall we take something delicious up to Table Top?':state.picnicUnlocked?'There is always time for another picnic at the stone table.':state.trips>=10?'Fancy a walk up to Table Top? I know just the spot.':'Lovely to see you! Let’s go up to Table Top once we’ve explored a little more.')}
+function showBadgerGreeting(){
+ const greeting=state.picnicUnlocked?'Shall we take something delicious up to Table Top?':trailUnlocked(trailById('tabletop'))?'Fancy a hike up to Table Top? I know just the spot.':'Lovely to see you, Fern! What a beautiful day.';
+ showHavenMessage('badger','Badger',(state.renovations.cottage?'It’s lovely sharing a home with you. ':'')+greeting)
+}
 function walkTableTop(){if(!switchTrail('tabletop'))return false;if(state.round.rewarded){state.round=freshRound('tabletop',true);forestCamera.reset();save();renderForest()}openTab('forage');return true}
 let chatIndex=0;
 const picnicChats=['“Isn’t this a lovely spot? We can stay as long as we like.”','“I brought my binoculars. Look at the little birds down by the lake.”','“Thank you for sharing this quiet afternoon, Fern.”','“The granite feels warm from the sunshine.”'];
-function openPicnic(dish){
- if(!state.picnicUnlocked)return false;
- if(dish&&state.cooked[dish]>0&&recipeById(dish))state.picnicDish=dish;
+function openPicnic(){
+ if(!state.picnicUnlocked||!metBadger())return false;
+ // Starting a new picnic moves the packed dishes onto the current outing's
+ // menu and empties the kitchen's picnic basket. Browsing that menu costs nothing.
+ if(activeArea!=='picnic'){
+  state.picnicDishes=orderedDishes(state.pendingDishes);
+  state.pendingDishes=[];state.picnicDish=state.picnicDishes.at(-1)??null;
+ }
  state.picnicVisited=true;chatIndex=0;save();openTab('picnic');return true
 }
 const picnicFoodChats={
@@ -936,7 +979,7 @@ const picnicFoodChats={
  tomatotart:'“Those sun-ripened tomatoes taste just like summer!”',
  squashroast:'“This golden roasted squash is perfect for a crisp autumn afternoon.”'
 };
-function choosePicnicDish(id){if(id!==null&&(!(state.cooked[id]>0)||!recipeById(id)))return false;state.picnicDish=id;chatIndex=0;save();renderPicnic();return true}
+function choosePicnicDish(id){if(id!==null&&(!state.picnicDishes.includes(id)||!recipeById(id)))return false;state.picnicDish=id;chatIndex=0;save();renderPicnic();return true}
 function chatBadger(){const note=$('picnic-note'),lines=[picnicFoodChats[state.picnicDish||'apples'],...picnicChats];note.textContent=lines[chatIndex++%lines.length];return true}
 function renderPicnic(){
  setHeaderFox('autumn');const world=$('picnic-world'),menu=$('picnic-menu');
@@ -944,12 +987,12 @@ function renderPicnic(){
  const chosen=recipeById(state.picnicDish),dish=chosen?'dish-'+chosen.id:'food-apples';
  function place(id,x,y,w){const prop=image(id);prop.className='picnic-dish';prop.style.left=x+'%';prop.style.top=y+'%';prop.style.setProperty('--w',w+'%');world.append(prop)}
  place(dish,45,54,28);place('enamelcup',72,53,12);
- if(chosen?.id==='cider')place('food-apples',23,55,18);
+ if(chosen)place('food-apples',23,55,18);
  function option(id,name,art){const b=document.createElement('button'),label=document.createElement('span');b.type='button';b.setAttribute('aria-pressed',String(id===state.picnicDish));b.setAttribute('aria-label','Share '+name);label.textContent=name;b.append(image(art),label);b.onclick=()=>choosePicnicDish(id);menu.append(b)}
- option(null,'Badger’s apples','food-apples');for(const r of recipes)if(state.cooked[r.id]>0)option(r.id,r.name,'dish-'+r.id);
+ option(null,'Badger’s apples','food-apples');for(const id of [...state.picnicDishes].reverse()){const r=recipeById(id);option(r.id,r.name,'dish-'+r.id)}
  $('picnic-note').textContent=picnicFoodChats[state.picnicDish||'apples'];
 }
-$('chat-badger').onclick=chatBadger;$('picnic-chat').onclick=chatBadger;$('picnic-back').onclick=()=>openTab('haven');$('picnic-walk').onclick=walkTableTop;$('to-picnic').onclick=()=>openPicnic();$('kitchen-picnic').onclick=()=>openPicnic(served?.id);
+$('chat-badger').onclick=chatBadger;$('picnic-chat').onclick=chatBadger;$('picnic-back').onclick=()=>openTab('haven');$('picnic-walk').onclick=walkTableTop;$('to-picnic').onclick=()=>openPicnic();$('kitchen-picnic').onclick=()=>openPicnic();
 function canHarvest(){return state.built.includes('vegetables')&&gardenAge()>=2&&(state.season==='winter'?state.renovations.vegetables&&state.greenhouseReady>0:state.harvestReady>0)}
 function collectHarvest(){
  if(!canHarvest())return false;let note,art;
@@ -974,7 +1017,7 @@ function addIngredient(key){if(!cooking)return false;const r=recipeById(cooking.
 function stir(){if(!cooking||!allAdded())return false;
  const r=recipeById(cooking.id);if(!recipeReady(r)){cooking=null;renderKitchen();return false}
  cooking.stirs++;if(cooking.stirs===3){for(const [key,n] of Object.entries(r.needs))if(key!=='staples')state.pantry[key]-=n;
- const first=!state.cooked[r.id];state.cooked[r.id]=(state.cooked[r.id]||0)+1;state.leaves+=first?8:4;served={id:r.id,first};cooking=null;save();renderWallet();renderKitchen();playSound('complete');return true}
+ const first=!state.cooked[r.id];state.cooked[r.id]=(state.cooked[r.id]||0)+1;state.pendingDishes=orderedDishes([...state.pendingDishes,r.id]);state.leaves+=first?8:4;served={id:r.id,first};cooking=null;save();renderWallet();renderKitchen();playSound('complete');return true}
  renderKitchen(true);playSound('find');return true
 }
 function showRecipes(){
@@ -1046,23 +1089,34 @@ function renderRefuge(){
 }
 $('refuge-back').onclick=()=>openTab('haven');$('finish-bouquet').onclick=finishBouquet;$('new-bouquet').onclick=()=>{bouquetServed=false;arrangement=[];renderRefuge()};
 
-function openTab(id){if(id==='kitchen'&&!state.built.includes('cottage')||id==='picnic'&&!state.picnicUnlocked||id==='refuge'&&!state.built.includes('clinic'))id='haven';activeArea=id;for(const tab of ['forage','haven','journal','kitchen','picnic','refuge'])$(tab).hidden=tab!==id;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===(['kitchen','picnic','refuge'].includes(id)?'haven':id))));if(id==='kitchen'){kitchenCamera.reset();renderKitchen()}if(id==='picnic'){picnicCamera.reset();renderPicnic()}if(id==='refuge'){refugeCamera.reset();if(!arrangement.length&&state.lastBouquet.length)bouquetServed=true;renderRefuge()}if(id==='haven')renderHaven();if(id==='forage')setHeaderFox(trailById(state.activeTrail).season);if(id==='journal'){renderJournal();renderSound()}syncAmbient();window.scrollTo({top:0,behavior:'instant'})}
+function openTab(id){if(id==='kitchen'&&!state.built.includes('cottage')||id==='picnic'&&!state.picnicUnlocked||id==='refuge'&&!state.built.includes('clinic'))id='haven';if(activeArea==='picnic'&&id!=='picnic'){state.picnicDishes=[];state.picnicDish=null;save()}activeArea=id;for(const tab of ['forage','haven','journal','kitchen','picnic','refuge'])$(tab).hidden=tab!==id;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===(['kitchen','picnic','refuge'].includes(id)?'haven':id))));if(id==='kitchen'){kitchenCamera.reset();renderKitchen()}if(id==='picnic'){picnicCamera.reset();renderPicnic()}if(id==='refuge'){refugeCamera.reset();if(!arrangement.length&&state.lastBouquet.length)bouquetServed=true;renderRefuge()}if(id==='haven')renderHaven();if(id==='forage')setHeaderFox(trailById(state.activeTrail).season);if(id==='journal'){renderJournal();renderSound()}syncAmbient();window.scrollTo({top:0,behavior:'instant'})}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>openTab(b.dataset.tab));$('to-haven').onclick=()=>openTab('haven');
 function clearTransient(){cooking=null;served=null;arrangement=[];bouquetServed=false;selectedBuilding=null;forestCamera.reset();havenCamera.reset();kitchenCamera.reset();picnicCamera.reset();refugeCamera.reset();chatIndex=0}
+function resetTestStory(){
+ state.discoveries=state.discoveries.filter(id=>id!=='badger');
+ state.picnicUnlocked=false;state.picnicVisited=false;state.picnicDish=null;state.picnicDishes=[];state.pendingDishes=[];
+ delete state.renovations.cottage;delete state.rounds.orchard;delete state.rounds.tabletop;
+ for(const r of [...Object.values(state.rounds),state.round])if(r.newTrail==='tabletop')delete r.newTrail;
+ if(['orchard','tabletop'].includes(state.activeTrail)){
+  state.activeTrail='mosswood';state.round=state.rounds.mosswood||freshRound();
+ }
+ state.testStoryReset=true;
+}
 function seedTest(){
  state.trips=Math.max(state.trips,50);state.leaves=Math.max(state.leaves,10000);state.pantry=Object.fromEntries(foodKeys.map(id=>[id,99]));state.flowers=Object.fromEntries(flowerKeys.map(id=>[id,99]));state.woodlandFinds={acorn:99,pinecone:99};
- for(const id of ['badger','hummingbird','frog'])if(!state.discoveries.includes(id))state.discoveries.push(id);
- state.picnicUnlocked=true;state.harvestReady=4;state.greenhouseReady=4;state.flowerReady=4;
- // Start the orchard after Badger's meeting unless there are credited finds to preserve.
- if(state.rounds.orchard?.items.some(i=>i.id==='badger')&&!state.rounds.orchard.found.length){state.rounds.orchard=freshRound('orchard',true);if(state.activeTrail==='orchard')state.round=state.rounds.orchard}
+ for(const id of ['hummingbird','frog'])if(!state.discoveries.includes(id))state.discoveries.push(id);
+ state.harvestReady=4;state.greenhouseReady=4;state.flowerReady=4;resetTestStory();
 }
 function toggleTestMode(){
  if(!testMode){save();normalState=JSON.parse(JSON.stringify(state));state=JSON.parse(JSON.stringify(state));testMode=true;seedTest()}
  else{state=normalState||initial();try{const latest=localStorage.getItem(KEY),restored=latest&&restore(JSON.parse(latest));if(restored)state=restored}catch(e){}normalState=null;testMode=false;try{if(typeof sessionStorage!=='undefined')sessionStorage.removeItem(TEST_KEY)}catch(e){}}
- clearTransient();if(testMode)save();renderWallet();renderForest();renderSound();openTab('journal');return testMode
+ activeArea='journal';clearTransient();if(testMode)save();renderWallet();renderForest();renderSound();openTab('journal');return testMode
 }
 $('test-toggle').onclick=toggleTestMode;
 $('reset').onclick=()=>{if(confirm(testMode?'Reset only the testing sandbox? Your ordinary adventure is safe.':'Start a new High Lake adventure? This clears your leaves, discoveries, buildings and kitchen progress on this device.')){state=initial();if(testMode)seedTest();clearTransient();save();renderWallet();renderForest();renderSound();openTab('forage')}};
+$('splash').dataset.scenery=state.scenery?'on':'off';
+$('splash-start').textContent=state.trips||state.leaves||state.built.length||state.round.found.length?'Continue your adventure':'Begin your adventure';
+$('splash-start').onclick=()=>{$('splash').hidden=true;$('game-app').hidden=false;window.scrollTo({top:0,behavior:'instant'});syncAmbient(true)};
 loadPaintedArt();initArt();renderWallet();renderForest();renderSound();save();
 </script>
 </body>
