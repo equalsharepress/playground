@@ -384,6 +384,7 @@ function archive(){
       });
       controls.append(reset);
     }
+    controls.append(newButton('Preview Christmas welcome','action secondary',()=>{closeDialog();window.MEOW_WELCOME.preview()}));
     children.push(options);
   }
   children.push(controls,wrap);
@@ -429,13 +430,14 @@ $('dialogClose').addEventListener('click',closeDialog);
 $('dialog').addEventListener('click',e=>{if(e.target===$('dialog'))closeDialog()});
 document.querySelectorAll('[data-game]').forEach(b=>b.addEventListener('click',()=>openGame(b.dataset.game)));
 document.addEventListener('keydown',e=>{
-  if(!game||$('dialog').open||game!=='dink'||state().finished||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(!game||$('dialog').open||$('christmasWelcome').open||game!=='dink'||state().finished||e.ctrlKey||e.metaKey||e.altKey)return;
   if(/^[a-z]$/i.test(e.key)){e.preventDefault();shoot(e.key.toLowerCase())}
   else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();selected=(selected+(e.key==='ArrowLeft'?3:1))%4;render()}
 });
 let lastToday=E.localDate();
 document.addEventListener('visibilitychange',()=>{
-  const now=E.localDate();if(!document.hidden&&now!==lastToday){if(!diagnostic&&date===lastToday){date=now;closeDialog();showHome()}lastToday=now}
+  const now=E.localDate();if(!document.hidden&&now!==lastToday){if(!diagnostic&&date===lastToday){date=now;closeDialog();showHome();window.MEOW_WELCOME.showIfDue(now)}lastToday=now}
 });
 showHome();
+window.MEOW_WELCOME.showIfDue(E.localDate());
 })();

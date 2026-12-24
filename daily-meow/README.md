@@ -1,4 +1,4 @@
-# The Daily Meow · Christmas launch · v0.9
+# The Daily Meow · Christmas launch · v0.10
 
 A mobile-first collection of original daily word and logic puzzles, with Marigold and Winston as editors. No backend, package install, or external runtime dependencies.
 
@@ -13,6 +13,10 @@ A mobile-first collection of original daily word and logic puzzles, with Marigol
 - The normal archive shows released editions only. The diagnostic URL activates an isolated test workspace with all scheduled editions, test statistics and a reset-current-test-edition control. See below.
 - Settings (gear beside Archive and Stats) offer Standard, Large and Extra Large text for The Usual Suspects, and Light, Night and Match device appearance for all games. Light is the default; preferences are saved separately from progress. Larger text reflows the scratchpad on small screens without horizontal scrolling. Night preserves the illustrations and a muted light Cradle floor for piece/pawprint legibility. The wrong-deduction animation continues to respect reduced-motion settings.
 - Local storage is namespaced to Daily Meow and contains no account or network synchronization.
+
+## Christmas welcome
+
+The launch card appears on December 25, 2026, according to the player’s local calendar, and only until dismissed in that browser. It uses a dedicated dismissal key, separate from both normal and test progress and preferences. Its original Christmas illustration loads only when the card is displayed. On December 26 the front page is uninterrupted; no later deployment is needed. The diagnostic Archive includes **Preview Christmas welcome** on every date, with no effect on the public dismissal key or the selected test edition.
 
 ## Developer diagnostic mode
 
@@ -29,6 +33,6 @@ Treat `window.MEOW_MODE.diagnostic` as the single gate for any future developer-
 
 `logic.js` contains independent mystery and spatial validators, solution enumeration, and trail editing; `logic-puzzles.js` is the curated, date-indexed logic inventory. `assets/logic-posters.webp` contains the companion screen-print-inspired artwork; individual transparent `assets/pieces-*.webp` sprites provide the illustrated game tokens. `tools/upgrade-cradle.js` and `tools/generate-logic.js` are legacy prototype tools, not live generators. `editorial/word-calendar.psv` and `editorial/logic-calendar.psv` are pipe-separated editorial inventories for the 56 new winter editions. `tools/curate-calendar.js` builds the explicit calendar using reproducible seeded constraint and path generation; retain the original ten holiday entries when regenerating. Never regenerate published editions. The targeted pre-launch conversion is documented in the Git history and can be reproduced using `tools/standardize-calendar.js` against the original v0.6 logic inventory and updated editorial table.
 
-Run `node tools/validate.js` to verify date sequence, unique column pairs, permutation par, Dink endpoints and shortest paths, unique solutions to each mystery and floor plan, and legal trail edits. Run `node tools/test-diagnostics.js` to verify URL gating, edition visibility, storage isolation and exit behavior. Run `node tools/test-preferences.js` to verify preference persistence, device-theme updates and independence from game progress. Run `node tools/analyze-dink.js` to count distinct unordered endpoint pairs by par and optional popularity threshold.
+Run `node tools/validate.js` to verify date sequence, unique column pairs, permutation par, Dink endpoints and shortest paths, unique solutions to each mystery and floor plan, and legal trail edits. Run `node tools/test-welcome.js` to verify the one-day gate, dismissal and diagnostic replay isolation. Run `node tools/test-diagnostics.js` to verify URL gating, edition visibility, storage isolation and exit behavior. Run `node tools/test-preferences.js` to verify preference persistence, device-theme updates and independence from game progress. Run `node tools/analyze-dink.js` to count distinct unordered endpoint pairs by par and optional popularity threshold.
 
 This remains an experimental gift project, deliberately outside the book exploration registry. Remaining work includes physical-phone playtesting, difficulty calibration, and editorial review and future calendar extensions.

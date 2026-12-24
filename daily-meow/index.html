@@ -8,7 +8,7 @@
 <title>The Daily Meow</title>
 <script src="mode.js?v=9"></script>
 <script src="preferences.js?v=9"></script>
-<link rel="stylesheet" href="style.css?v=9"/>
+<link rel="stylesheet" href="style.css?v=10"/>
 </head>
 <body>
 <main id="app" class="app">
@@ -103,11 +103,30 @@
   <div class="dialog-head"><h2 id="dialogTitle"></h2><button id="dialogClose" class="plain close" aria-label="Close dialog">×</button></div>
   <div id="dialogContent"></div>
 </dialog>
+<dialog id="christmasWelcome" class="christmas-welcome" aria-labelledby="welcomeTitle" aria-describedby="welcomeIntro">
+  <div class="welcome-card">
+    <p class="welcome-edition">Special Christmas edition · December 25, 2026</p>
+    <h2 id="welcomeTitle" tabindex="-1">Merry Christmas!</h2>
+    <img id="welcomeArt" width="1536" height="1024" data-src="assets/christmas-editors.webp" alt="Marigold in a Santa hat sits brightly beside Winston, who looks distinctly unimpressed in his festive scarf.">
+    <h3>Welcome to The Daily Meow</h3>
+    <p id="welcomeIntro">For Barb &amp; Gary, a little daily wordplay and logic from your favorite feline editors.</p>
+    <dl class="welcome-games">
+      <div><dt>Purrmutations</dt><dd>Unscramble two words with paired letters.</dd></div>
+      <div><dt>Dink</dt><dd>Rally between words, one letter at a time.</dd></div>
+      <div><dt>The Usual Suspects</dt><dd>Follow the clues to solve a feline mystery.</dd></div>
+      <div><dt>Cat’s Cradle</dt><dd>Find two winding trails to bring the cats home.</dd></div>
+    </dl>
+    <p class="welcome-note">Four puzzles every day. Play at your leisure, and catch up on missed editions in the Archive.</p>
+    <p class="welcome-signoff">With love and a few stray cat hairs,<br><strong>Marigold &amp; Winston</strong></p>
+    <button id="welcomeContinue" class="action welcome-continue" type="button">Open the Christmas Edition →</button>
+  </div>
+</dialog>
 <script src="lexicon.js"></script>
 <script src="engine.js?v=6"></script>
 <script src="puzzles.js?v=6"></script>
 <script src="logic.js?v=7"></script>
 <script src="logic-puzzles.js?v=7"></script>
-<script src="app.js?v=9"></script>
+<script src="welcome.js?v=10"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>
