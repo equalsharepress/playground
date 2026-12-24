@@ -281,7 +281,7 @@ img[data-sprite]:not([src]),.item:has(img[data-sprite]:not([src])),.map-marker:h
 <p class="journal-intro">A little field journal of treasures and wildlife sightings. Leave plenty behind, and enjoy the woods.</p>
 <details class="journal-settings"><summary>Trail &amp; game settings</summary><button class="secondary" id="sound-toggle" aria-pressed="true">Sound effects: on</button><button class="secondary" id="ambient-toggle" aria-pressed="true">Environmental sound: on</button><button class="secondary" id="motion-toggle" aria-pressed="true">Animal motion: on</button><button class="secondary" id="scenery-toggle" aria-pressed="true">Scenery animation: on</button><p>Environmental sounds play gently in the scenes, not while browsing the journal. Animal motion is optional. Scenery animation controls falling snow, autumn leaves and twinkling lights. Clues reveal a target but do not earn its four leaves; the six-leaf walk bonus remains.</p><p>Pinch to zoom and drag to explore. On a computer, use Ctrl/⌘ + scroll or double-click an empty part of the painting; keyboard +, −, 0 and arrow keys also work with the scene focused.</p><button class="secondary" id="test-toggle" aria-pressed="false">God mode (testing): off</button><p>God mode supplies leaves, ingredients and ordinary trail unlocks in a separate temporary adventure. Discover Badger in the orchard and finish Table Top to unlock the picnic normally. Turn it off to return to your own game.</p><button class="secondary" id="reset">Reset game progress</button></details>
 <div class="journal-grid" id="journal-grid"></div>
-<div class="about"><p>Fox &amp; Fern · Prototype 1.1 · Progress stays in this browser. The illustrations are not a guide to identifying or eating wild plants or fungi.</p></div>
+<div class="about"><p>Fox &amp; Fern · Prototype 1.1.1 · Progress stays in this browser. The illustrations are not a guide to identifying or eating wild plants or fungi.</p></div>
 </section>
 </main>
 <nav aria-label="Game areas" role="tablist"><button role="tab" aria-selected="true" data-tab="forage"><img id="nav-forage" alt="">Forage</button><button role="tab" aria-selected="false" data-tab="haven"><img id="nav-haven" alt="">Haven</button><button role="tab" aria-selected="false" data-tab="journal"><img id="nav-journal" alt="">Journal</button></nav>
@@ -658,35 +658,52 @@ const scaleBase={badger:20,snowshoes:17,skates:16,mittens:13,scarf:14,thermos:12
  hummingbird:7,frog:8,dragonfly:7,monarch:7,acorn:6.4,pinecone:8,pebble:7,icecrystal:7};
 const farLimit={badger:49,snowshoes:49,skates:49,mittens:62,scarf:62,thermos:62,
  picnicbasket:62,blanket:62,binoculars:62,hummingbird:62,goose:62,goslings:62};
-function visualWidth(obj,trailId='mosswood'){const far=trailId==='orchard'?53:33,depth=.62+.68*Math.max(0,Math.min(1,(obj.y-far)/(91-far)));
+// Badger is a story encounter rather than ordinary hidden-object clutter.
+ // His feet land on the midground bend in the orchard path; the sprite is
+ // four times the old nominal 12.4%-of-world-width image height.
+const orchardBadger={id:'badger',x:66,y:45.5,r:0,s:100,flip:-1};
+const orchardBadgerWidth=49.6;
+function visualWidth(obj,trailId='mosswood'){if(trailId==='orchard'&&obj.id==='badger')return orchardBadgerWidth;const far=trailId==='orchard'?53:33,depth=.62+.68*Math.max(0,Math.min(1,(obj.y-far)/(91-far)));
  return Math.min(17.5,(scaleBase[obj.id]??8.3)*depth*(1+Math.sin(obj.r)*.045))}
 function facing(obj){return obj.flip===-1||obj.flip===1?obj.flip:(Math.floor(obj.x*7+obj.y*3)%2?-1:1)}
+// Reserve Badger's full clickable box plus the largest possible ordinary
+ // hit box and the existing positional jitter. The remaining 14 slots all
+ // stay available for the 14 ordinary discoveries, even on a narrow phone.
+function orchardSlotClear(slot){
+ const hit=orchardBadgerWidth+1.5,maxOtherHit=19;
+ return Math.abs(slot[0]-orchardBadger.x)>hit/2+maxOtherHit/2+1.8||
+   Math.abs(slot[1]-orchardBadger.y)>(hit+maxOtherHit)*.4+1.1;
+}
 function placeItems(ids,t){
- const available=shuffle(t.slots);
+ const meeting=t.id==='orchard'&&ids.includes('badger');
+ const available=shuffle(meeting?t.slots.filter(orchardSlotClear):t.slots);
+ if(meeting)ids=ids.filter(id=>id!=='badger');
  // Larger belongings stay in the more distant rows, using the ground plane for this painting.
- const limit=id=>t.id==='orchard'&&id==='badger'?54:t.id==='orchard'&&farLimit[id]!==undefined?Math.max(65,farLimit[id]):farLimit[id]??100;
- const inDepth=(id,slot)=>slot[1]<=limit(id)&&!(t.id==='orchard'&&id==='badger'&&(slot[0]<25||slot[0]>75));
+ const limit=id=>t.id==='orchard'&&farLimit[id]!==undefined?Math.max(65,farLimit[id]):farLimit[id]??100;
+ const inDepth=(id,slot)=>slot[1]<=limit(id);
  const matches=(id,slot)=>inDepth(id,slot)&&(preferred[id].includes(slot[2])||(slot[2]==='snow'&&preferred[id].includes('litter')));
  const order=shuffle(ids).sort((a,b)=>limit(a)-limit(b)||t.slots.filter(x=>matches(a,x)).length-t.slots.filter(x=>matches(b,x)).length);
- return order.map(id=>{let choices=available.map((a,i)=>({a,i})).filter(v=>matches(id,v.a));if(!choices.length)choices=available.map((a,i)=>({a,i})).filter(v=>inDepth(id,v.a));if(!choices.length)choices=available.map((a,i)=>({a,i}));
+ const placed=order.map(id=>{let choices=available.map((a,i)=>({a,i})).filter(v=>matches(id,v.a));if(!choices.length)choices=available.map((a,i)=>({a,i})).filter(v=>inDepth(id,v.a));if(!choices.length)choices=available.map((a,i)=>({a,i}));
   const spot=choices[Math.floor(Math.random()*choices.length)],cell=available.splice(spot.i,1)[0];
   const y=cell[1]+(Math.random()-.5)*2.2,x=cell[0]+(Math.random()-.5)*3.6;
   const depth=.69+.36*(y-33)/58,flat=['maple','feather','pebble','shell','acorn','pinecone','oak','agate','granite'].includes(id);
   return{id,x,y,r:(Math.random()-.5)*(wildlife.has(id)?6:flat?48:15),s:(wildlife.has(id)?79+Math.random()*9:57+Math.random()*16)*depth,flip:wildlife.has(id)&&Math.random()<.5?-1:1};
  });
+ if(meeting)placed.push({...orchardBadger});
+ return placed;
 }
 function freshRound(trailId='mosswood',seenBadger=false){
  const t=trailById(trailId),pool=t.pool.filter(id=>id!=='badger'||(trailId==='orchard'&&!seenBadger));
  const special=trailId==='orchard'&&!seenBadger?'badger':shuffle(t.signature.filter(id=>id!=='badger'))[0];
  const food=t.mustFood||shuffle(pool.filter(id=>foodMap[id]))[0],required=[...new Set([special,food].filter(Boolean))],ids=shuffle([...required,...shuffle(pool.filter(id=>!required.includes(id))).slice(0,15-required.length)]),targets=shuffle([...required,...shuffle(ids.filter(id=>!required.includes(id))).slice(0,6-required.length)]);
- return{trail:trailId,layoutVersion:8,targets,found:[],hinted:[],items:placeItems(ids,t),rewarded:false};
+ return{trail:trailId,layoutVersion:trailId==='orchard'?9:8,targets,found:[],hinted:[],items:placeItems(ids,t),rewarded:false};
 }
 function initial(){const round=freshRound();return{leaves:0,discoveries:[],built:[],trips:0,renovations:{},activeTrail:'mosswood',rounds:{mosswood:round},round,sound:true,motion:true,scenery:true,season:'summer',builtAt:{},pantry:emptyPantry(),woodlandFinds:{acorn:0,pinecone:0},cooked:{},harvestReady:0,greenhouseReady:0,flowers:emptyFlowers(),flowerReady:0,bouquets:0,lastBouquet:[],ambient:true,picnicUnlocked:false,picnicVisited:false,picnicDish:null,pendingDishes:[],picnicDishes:[]}}
 function validRound(r,trail='mosswood'){const t=trailById(trail),known=id=>t.pool.includes(id)||(trail==='tabletop'&&id==='badger');return !!(r&&(!r.trail||r.trail===trail)&&Array.isArray(r.targets)&&r.targets.length===6&&new Set(r.targets).size===6&&r.targets.every(known)&&Array.isArray(r.found)&&new Set(r.found).size===r.found.length&&r.found.every(id=>r.targets.includes(id))&&Array.isArray(r.items)&&r.items.length===15&&new Set(r.items.map(i=>i.id)).size===15&&r.targets.every(id=>r.items.some(i=>i.id===id))&&r.items.every(i=>known(i.id)&&[i.x,i.y,i.r,i.s].every(Number.isFinite)&&i.x>=0&&i.x<=100&&i.y>=0&&i.y<=100&&i.s>0)&&typeof r.rewarded==='boolean'&&r.rewarded===(r.found.length===6))}
 function valid(s){const known=id=>Object.hasOwn(data,id),t=trailById(s?.activeTrail||'mosswood');return !!(s&&Number.isSafeInteger(s.leaves)&&s.leaves>=0&&Number.isSafeInteger(s.trips)&&s.trips>=0&&Array.isArray(s.discoveries)&&s.discoveries.every(known)&&Array.isArray(s.built)&&s.built.every(id=>upgrades.some(b=>b.id===id))&&t&&t.unlockAt<=s.trips&&validRound(s.round,t.id))}
 function normalizeRound(r,trail){
  let round={...r,trail,hinted:Array.isArray(r.hinted)?[...new Set(r.hinted.filter(id=>r.targets.includes(id)))]:[]};
- if(round.layoutVersion!==8&&(trail==='orchard'||trail==='tabletop')){
+ if((trail==='orchard'&&round.layoutVersion!==9&&(round.layoutVersion!==8||round.items.some(i=>i.id==='badger')))||(trail==='tabletop'&&round.layoutVersion!==8)){
   let ids=round.items.map(i=>i.id),t=trailById(trail);
   // Migrate unfinished old Table Top searches without erasing credit for earlier finds.
   if(trail==='tabletop'&&ids.includes('badger')&&!round.found.includes('badger')){
@@ -695,8 +712,9 @@ function normalizeRound(r,trail){
    round.targets=round.targets.map(id=>id==='badger'?replacement:id);
    round.hinted=round.hinted.map(id=>id==='badger'?replacement:id);
   }
-  round.items=placeItems(ids,t);round.layoutVersion=8;
+  round.items=placeItems(ids,t);round.layoutVersion=trail==='orchard'?9:8;
  }
+ if(trail==='orchard')round.layoutVersion=9;
  return round;
 }
 function woodlandSave(s){return Object.fromEntries(['acorn','pinecone'].map(id=>[id,s.woodlandFinds?countOrZero(s.woodlandFinds[id]):s.discoveries.includes(id)?1:0]))}

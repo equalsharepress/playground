@@ -308,13 +308,11 @@ const v7=harness(),vr=v7.run,vg=v7.get;
 assert(vr('visualWidth({id:"snowshoes",y:49,r:0})>visualWidth({id:"acorn",y:49,r:0})'));
 assert(vr('visualWidth({id:"mittens",y:80,r:0})>visualWidth({id:"mittens",y:40,r:0})'));
 assert(vr('visualWidth({id:"badger",y:40,r:0})>visualWidth({id:"chipmunk",y:40,r:0})'));
-let right=0,left=0;
+
 for(let i=0;i<500;i++){
- assert(vr('(()=>{const first=freshRound("orchard"),later=freshRound("orchard",true),top=freshRound("tabletop",true),winter=freshRound("winter");return first.targets.includes("badger")&&first.targets.includes("apple")&&first.items.find(x=>x.id==="badger").y<=54.1+1e-8&&first.items.every(x=>x.y>=51.9-1e-8)&&!later.items.some(x=>x.id==="badger")&&!top.items.some(x=>x.id==="badger")&&winter.items.every(x=>x.y<=(farLimit[x.id]??100)+1.100001)&&validRound(later,"orchard")&&later.targets.includes("apple")})()'));
- right+=vr('freshRound("orchard").items.find(x=>x.id==="badger").flip===1')?1:0;
- left+=vr('freshRound("orchard").items.find(x=>x.id==="badger").flip===-1')?1:0;
+ assert(vr('(()=>{const first=freshRound("orchard"),later=freshRound("orchard",true),top=freshRound("tabletop",true),winter=freshRound("winter");return first.targets.includes("badger")&&first.targets.includes("apple")&&JSON.stringify(first.items.find(x=>x.id==="badger"))===JSON.stringify(orchardBadger)&&first.items.filter(x=>x.id!=="badger").every(x=>x.y>=51.9-1e-8)&&!later.items.some(x=>x.id==="badger")&&!top.items.some(x=>x.id==="badger")&&winter.items.every(x=>x.y<=(farLimit[x.id]??100)+1.100001)&&validRound(later,"orchard")&&later.targets.includes("apple")})()'));
 }
-assert(right>0&&left>0);
+
 assert(vr('observe.has("frog")&&observe.has("hummingbird")&&trailById("meadow").pool.includes("hummingbird")&&trailById("shore").pool.includes("frog")'));
 vr('state.trips=10');assert(!vr('switchTrail("tabletop")'));assert(vr('switchTrail("orchard")'));
 vr('gather("badger",{classList:{add(){},remove(){}}})');assert(vr('metBadger()&&trailUnlocked(trailById("tabletop"))'));
@@ -332,7 +330,7 @@ vr('forestCamera.zoom(9);havenCamera.zoom(9);kitchenCamera.zoom(9)');
 assert(vr('forestCamera.get().z===4.3&&havenCamera.get().z===4.3&&kitchenCamera.get().z===3.2'));
 const migratedGift=JSON.parse(v7.store['fox-and-fern.high-lake.v1']);delete migratedGift.woodlandFinds;if(!migratedGift.discoveries.includes('acorn'))migratedGift.discoveries.push('acorn');
 assert.equal(harness(migratedGift).run('state.woodlandFinds.acorn'),1);
-console.log('500 additional randomized v0.7 orchard/winter layouts, size/depth limits, two directions, first-only Badger, Table Top story gate, seasonal gifts and migration, new wildlife visitors, extended zoom passed.');
+console.log('500 additional randomized orchard/winter layouts, size/depth limits, fixed first-only Badger, Table Top story gate, seasonal gifts and migration, new wildlife visitors, extended zoom passed.');
 
 // 0.8: settings, upgrades, gifts, deferred painted artwork, revised orchard + Table Top migrations.
 const h8=harness(),r8=h8.run,g8=h8.get;
@@ -370,7 +368,7 @@ for(const [dish,needle] of [['soup','garden greens'],['crumble','oat topping'],[
 assert(r8('!trailById("tabletop").pool.includes("badger")'));
 assert(r8('(()=>{const old=freshRound("tabletop",true);delete old.layoutVersion;const original=old.items.find(x=>!old.targets.includes(x.id));original.id="badger";const normalized=normalizeRound(old,"tabletop");return validRound(normalized,"tabletop")&&!normalized.items.some(x=>x.id==="badger")&&normalized.targets.join()===old.targets.join()})()'));
 assert(r8('(()=>{const old=freshRound("tabletop",true);delete old.layoutVersion;const target=old.targets[0];old.items.find(x=>x.id===target).id="badger";old.targets[0]="badger";old.hinted=["badger"];const normalized=normalizeRound(old,"tabletop");return validRound(normalized,"tabletop")&&!normalized.targets.includes("badger")&&normalized.hinted[0]===normalized.targets[0]})()'));
-assert(r8('(()=>{const old=freshRound("orchard");delete old.layoutVersion;old.items.forEach(x=>x.y=36);old.found=["apple"];const next=normalizeRound(old,"orchard");return next.found[0]==="apple"&&next.items.every(x=>x.y>=51.899)&&next.items.find(x=>x.id==="badger").y<=54.101})()'));
+assert(r8('(()=>{const old=freshRound("orchard");delete old.layoutVersion;old.items.forEach(x=>x.y=36);old.found=["apple"];const next=normalizeRound(old,"orchard");return next.found[0]==="apple"&&next.items.filter(x=>x.id!=="badger").every(x=>x.y>=51.899)&&JSON.stringify(next.items.find(x=>x.id==="badger"))===JSON.stringify(orchardBadger)})()'));
 console.log('v0.8: default chimes, optional motion, deferred painted sprite, cottage and garden upgrade unlocks, prices, season art, persistent renovations, doubled future harvests, exact-once gifts, food-specific dialogue, no shimmer and legacy layout migration passed.');
 
 // v0.9: spring/summer/autumn produce, greenhouse, sustainable ramps and extra trails.
@@ -507,3 +505,16 @@ assert(advRun('metBadger()&&state.picnicUnlocked&&state.renovations.cottage&&sta
 assert.equal(advanced.store['fox-and-fern.high-lake.v1'],advancedSaved);
 for(const asset of ['splash-cover.webp','friendship-tree-summer.webp'])assert(fs.existsSync(require('path').join(__dirname,'..',asset)));
 console.log('1.1: personalized cover, persistent chronological picnic basket and no-repeat meals, apples, Badger story gates in sandbox, original save preserved, and legacy meal migration passed.');
+
+// 1.1.1: the story-sized Badger occupies a reserved midground patch.
+// Verify actual hit-box separation for all randomized items, not just centers.
+assert(vr('orchardSlots.filter(orchardSlotClear).length===14'));
+assert(vr('visualWidth(orchardBadger,"orchard")===4*20*.62'));
+for(let i=0;i<1000;i++)assert(vr(`(()=>{const r=freshRound("orchard"),b=r.items.find(x=>x.id==="badger"),bw=visualWidth(b,"orchard")+1.5;return validRound(r,"orchard")&&r.targets.includes("badger")&&r.items.filter(x=>x.id!=="badger").every(x=>{const w=Math.max(10,visualWidth(x,"orchard")+1.5);return Math.abs(x.x-b.x)>(bw+w)/2||Math.abs(x.y-b.y)>(bw+w)*.4})})()`));
+// Migrate a partially completed v1.1 first encounter without losing targets,
+// credited finds, clues, or the old save's progress.
+const orchardLegacy=harness();const ol=orchardLegacy.run;
+ol('state.trips=8;switchTrail("orchard");state.round.layoutVersion=8;Object.assign(state.round.items.find(x=>x.id==="badger"),{x:49,y:53,r:2,flip:1});state.round.found=["apple"];state.round.hinted=["badger"];state.leaves=121;save()');
+const orchardResumed=harness(JSON.parse(orchardLegacy.store['fox-and-fern.high-lake.v1']));
+assert(orchardResumed.run('state.leaves===121&&state.round.found.join()==="apple"&&state.round.hinted.join()==="badger"&&state.round.layoutVersion===9&&JSON.stringify(state.round.items.find(x=>x.id==="badger"))===JSON.stringify(orchardBadger)'));
+console.log('1.1.1: fourfold orchard Badger, fixed pose, 1,000 collision-free first-meeting layouts and legacy round migration passed.');
