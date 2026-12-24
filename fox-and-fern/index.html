@@ -189,6 +189,7 @@ nav button[aria-selected=true]{background:none;color:#3d573e;box-shadow:inset 0 
 img[data-sprite]:not([src]),.item:has(img[data-sprite]:not([src])),.map-marker:has(img[data-sprite]:not([src])){visibility:hidden}
 @media(prefers-reduced-motion:reduce){#haven-world[data-motion="on"] .map-marker.visitor,#haven-world[data-motion="on"] .map-marker.visitor img,#forest-world[data-motion="on"] .item.seen.animal img{animation:none!important}}
 .build-row.renovation{padding-inline:5px;border-bottom:1px dashed #ded6be}.build-row.renovation strong{color:#526748}
+.diagnostics{margin:10px 0;padding:4px 10px 8px;border:1px solid #dfd6be;border-radius:8px;background:#f5efdf}.diagnostics a{color:#4e6748}
 .test-indicator{font:12px Georgia,serif;text-align:center;color:#8a5a32;background:#f0dfc6;padding:5px 12px}
 .refuge-scene{background:#857a62}
 .refuge-prop{position:absolute;translate:-50% -50%;width:var(--w);aspect-ratio:1;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 1px #47381e45)}
@@ -279,9 +280,9 @@ img[data-sprite]:not([src]),.item:has(img[data-sprite]:not([src])),.map-marker:h
 <section id="journal" class="panel" aria-label="Journal" hidden>
 <div class="scene-heading"><div><h2>Woodland journal</h2><p>A record of your small discoveries.</p></div><span class="pill" id="journal-progress">0 / 60</span></div>
 <p class="journal-intro">A little field journal of treasures and wildlife sightings. Leave plenty behind, and enjoy the woods.</p>
-<details class="journal-settings"><summary>Trail &amp; game settings</summary><button class="secondary" id="sound-toggle" aria-pressed="true">Sound effects: on</button><button class="secondary" id="ambient-toggle" aria-pressed="true">Environmental sound: on</button><button class="secondary" id="motion-toggle" aria-pressed="true">Animal motion: on</button><button class="secondary" id="scenery-toggle" aria-pressed="true">Scenery animation: on</button><p>Environmental sounds play gently in the scenes, not while browsing the journal. Animal motion is optional. Scenery animation controls falling snow, autumn leaves and twinkling lights. Clues reveal a target but do not earn its four leaves; the six-leaf walk bonus remains.</p><p>Pinch to zoom and drag to explore. On a computer, use Ctrl/⌘ + scroll or double-click an empty part of the painting; keyboard +, −, 0 and arrow keys also work with the scene focused.</p><button class="secondary" id="test-toggle" aria-pressed="false">God mode (testing): off</button><p>God mode supplies leaves, ingredients and ordinary trail unlocks in a separate temporary adventure. Discover Badger in the orchard and finish Table Top to unlock the picnic normally. Turn it off to return to your own game.</p><button class="secondary" id="reset">Reset game progress</button></details>
+<details class="journal-settings"><summary>Trail &amp; game settings</summary><button class="secondary" id="sound-toggle" aria-pressed="true">Sound effects: on</button><button class="secondary" id="ambient-toggle" aria-pressed="true">Environmental sound: on</button><button class="secondary" id="motion-toggle" aria-pressed="true">Animal motion: on</button><button class="secondary" id="scenery-toggle" aria-pressed="true">Scenery animation: on</button><p>Environmental sounds play gently in the scenes, not while browsing the journal. Animal motion is optional. Scenery animation controls falling snow, autumn leaves and twinkling lights. Clues reveal a target but do not earn its four leaves; the six-leaf walk bonus remains.</p><p>Pinch to zoom and drag to explore. On a computer, use Ctrl/⌘ + scroll or double-click an empty part of the painting; keyboard +, −, 0 and arrow keys also work with the scene focused.</p><details id="diagnostics" class="diagnostics" hidden><summary>Diagnostics</summary><button class="secondary" id="test-toggle" aria-pressed="false">God mode (testing): off</button><p>God mode supplies leaves, ingredients and ordinary trail unlocks in a separate temporary adventure. Discover Badger in the orchard and finish Table Top to unlock the picnic normally. Turn it off or return to the normal game to restore your original progress.</p><p><a href="./">Return to normal game</a></p></details><button class="secondary" id="reset">Reset game progress</button></details>
 <div class="journal-grid" id="journal-grid"></div>
-<div class="about"><p>Fox &amp; Fern · Prototype 1.1.1 · Progress stays in this browser. The illustrations are not a guide to identifying or eating wild plants or fungi.</p></div>
+<div class="about"><p>Fox &amp; Fern · Version 1.2 · Progress stays in this browser. The illustrations are not a guide to identifying or eating wild plants or fungi.</p></div>
 </section>
 </main>
 <nav aria-label="Game areas" role="tablist"><button role="tab" aria-selected="true" data-tab="forage"><img id="nav-forage" alt="">Forage</button><button role="tab" aria-selected="false" data-tab="haven"><img id="nav-haven" alt="">Haven</button><button role="tab" aria-selected="false" data-tab="journal"><img id="nav-journal" alt="">Journal</button></nav>
@@ -730,9 +731,11 @@ function restore(s){if(!valid(s))return null;const activeTrail=s.activeTrail||'m
  rounds[activeTrail]=normalizeRound(s.round,activeTrail);return{...s,...kitchenSave(s),...picnicSave(s),woodlandFinds:woodlandSave(s),flowers:Object.fromEntries(flowerKeys.map(id=>[id,s.flowers?countOrZero(s.flowers[id]):s.discoveries.includes(id)?1:0])),flowerReady:countOrZero(s.flowerReady),greenhouseReady:countOrZero(s.greenhouseReady),bouquets:countOrZero(s.bouquets),lastBouquet:Array.isArray(s.lastBouquet)?s.lastBouquet.filter(id=>flowerKeys.includes(id)).slice(0,4):[],activeTrail,rounds,round:rounds[activeTrail],sound:s.sound!==false,motion:s.motion!==false,scenery:s.scenery!==false,renovations:Object.fromEntries(['cottage','vegetables','garden','clinic'].filter(id=>s.built.includes(id)&&s.renovations?.[id]===true).map(id=>[id,true])),ambient:s.ambient!==false,picnicUnlocked:s.picnicUnlocked===true||rounds.tabletop?.rewarded===true,picnicVisited:s.picnicVisited===true,picnicDish:picnicSave(s).picnicDishes.includes(s.picnicDish)?s.picnicDish:null,season:seasonById(s.season)?s.season:'summer',builtAt:Object.fromEntries(s.built.map(id=>[id,Number.isSafeInteger(s.builtAt?.[id])&&s.builtAt[id]>=-2&&s.builtAt[id]<=s.trips?s.builtAt[id]:s.trips-2]))}}
 let state=initial(),saveOK=true,testMode=false,normalState=null;
 const TEST_KEY=KEY+'.test-sandbox';
+// The URL exposes diagnostics only; activation is an explicit, isolated action.
+const DIAGNOSTIC_MODE=new URLSearchParams(window.location.search).get('mode')==='diagnostic';
 try{let saved=localStorage.getItem(KEY);if(saved){let parsed=restore(JSON.parse(saved));if(parsed)state=parsed}}catch(e){saveOK=false}
-try{if(typeof sessionStorage!=='undefined'){const raw=sessionStorage.getItem(TEST_KEY),sandbox=raw&&restore(JSON.parse(raw));if(sandbox){normalState=state;state=sandbox;testMode=true;if(!sandbox.testStoryReset)resetTestStory()}}}catch(e){}
-function save(){state.rounds[state.activeTrail]=state.round;if(testMode){try{if(typeof sessionStorage!=='undefined')sessionStorage.setItem(TEST_KEY,JSON.stringify(state))}catch(e){}return}try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){saveOK=false}if(!saveOK)$('questline').textContent='Progress is available for this session only.'}
+try{if(typeof sessionStorage!=='undefined'){if(!DIAGNOSTIC_MODE)sessionStorage.removeItem(TEST_KEY);else{const raw=sessionStorage.getItem(TEST_KEY),sandbox=raw&&restore(JSON.parse(raw));if(sandbox){normalState=state;state=sandbox;testMode=true;if(!sandbox.testStoryReset)resetTestStory()}}}}catch(e){}
+function save(){state.rounds[state.activeTrail]=state.round;if(testMode){try{if(DIAGNOSTIC_MODE&&typeof sessionStorage!=='undefined')sessionStorage.setItem(TEST_KEY,JSON.stringify(state))}catch(e){}return}try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){saveOK=false}if(!saveOK)$('questline').textContent='Progress is available for this session only.'}
 let audioCtx;
 function playSound(type='find'){if(!state.sound)return;try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;audioCtx??=new Audio();if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});const now=audioCtx.currentTime,notes=type==='complete'?[523.25,659.25,783.99]:type==='build'?[392,523.25,659.25]:[587.33,783.99];notes.forEach((hz,i)=>{const osc=audioCtx.createOscillator(),g=audioCtx.createGain(),t=now+i*.12;osc.type='sine';osc.frequency.value=hz;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.038,t+.025);g.gain.exponentialRampToValueAtTime(.0001,t+.26);osc.connect(g);g.connect(audioCtx.destination);osc.start(t);osc.stop(t+.28)})}catch(e){/* Silence is always acceptable. */}}
 // Original softly mixed, seamless procedural ambience tracks. No music or autoplay.
@@ -759,7 +762,7 @@ function syncAmbient(gesture=false){
 document.addEventListener?.('pointerdown',()=>{if($('splash').hidden)syncAmbient(true)},{passive:true});
 document.addEventListener?.('keydown',()=>{if($('splash').hidden)syncAmbient(true)});
 document.addEventListener?.('visibilitychange',()=>syncAmbient());
-function renderSound(){$('sound-toggle').textContent='Sound effects: '+(state.sound?'on':'off');$('sound-toggle').setAttribute('aria-pressed',String(state.sound));$('ambient-toggle').textContent='Environmental sound: '+(state.ambient?'on':'off');$('ambient-toggle').setAttribute('aria-pressed',String(state.ambient));$('motion-toggle').textContent='Animal motion: '+(state.motion?'on':'off');$('motion-toggle').setAttribute('aria-pressed',String(state.motion));$('forest-world').dataset.motion=$('haven-world').dataset.motion=state.motion?'on':'off';$('scenery-toggle').textContent='Scenery animation: '+(state.scenery?'on':'off');$('scenery-toggle').setAttribute('aria-pressed',String(state.scenery));$('forest-world').dataset.scenery=$('haven-world').dataset.scenery=state.scenery?'on':'off';$('test-toggle').textContent='God mode (testing): '+(testMode?'on':'off');$('test-toggle').setAttribute('aria-pressed',String(testMode));$('test-indicator').hidden=!testMode}
+function renderSound(){$('sound-toggle').textContent='Sound effects: '+(state.sound?'on':'off');$('sound-toggle').setAttribute('aria-pressed',String(state.sound));$('ambient-toggle').textContent='Environmental sound: '+(state.ambient?'on':'off');$('ambient-toggle').setAttribute('aria-pressed',String(state.ambient));$('motion-toggle').textContent='Animal motion: '+(state.motion?'on':'off');$('motion-toggle').setAttribute('aria-pressed',String(state.motion));$('forest-world').dataset.motion=$('haven-world').dataset.motion=state.motion?'on':'off';$('scenery-toggle').textContent='Scenery animation: '+(state.scenery?'on':'off');$('scenery-toggle').setAttribute('aria-pressed',String(state.scenery));$('forest-world').dataset.scenery=$('haven-world').dataset.scenery=state.scenery?'on':'off';$('test-toggle').textContent='God mode (testing): '+(testMode?'on':'off');$('test-toggle').setAttribute('aria-pressed',String(testMode));$('diagnostics').hidden=!DIAGNOSTIC_MODE;$('test-indicator').hidden=!(DIAGNOSTIC_MODE&&testMode)}
 $('sound-toggle').onclick=()=>{state.sound=!state.sound;renderSound();save();if(state.sound)playSound()};
 $('ambient-toggle').onclick=()=>{state.ambient=!state.ambient;renderSound();save();syncAmbient(true)};
 $('motion-toggle').onclick=()=>{state.motion=!state.motion;renderSound();save()};
@@ -1111,6 +1114,7 @@ function openTab(id){if(id==='kitchen'&&!state.built.includes('cottage')||id==='
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>openTab(b.dataset.tab));$('to-haven').onclick=()=>openTab('haven');
 function clearTransient(){cooking=null;served=null;arrangement=[];bouquetServed=false;selectedBuilding=null;forestCamera.reset();havenCamera.reset();kitchenCamera.reset();picnicCamera.reset();refugeCamera.reset();chatIndex=0}
 function resetTestStory(){
+ if(!DIAGNOSTIC_MODE||!testMode)return;
  state.discoveries=state.discoveries.filter(id=>id!=='badger');
  state.picnicUnlocked=false;state.picnicVisited=false;state.picnicDish=null;state.picnicDishes=[];state.pendingDishes=[];
  delete state.renovations.cottage;delete state.rounds.orchard;delete state.rounds.tabletop;
@@ -1121,16 +1125,19 @@ function resetTestStory(){
  state.testStoryReset=true;
 }
 function seedTest(){
+ if(!DIAGNOSTIC_MODE||!testMode)return;
  state.trips=Math.max(state.trips,50);state.leaves=Math.max(state.leaves,10000);state.pantry=Object.fromEntries(foodKeys.map(id=>[id,99]));state.flowers=Object.fromEntries(flowerKeys.map(id=>[id,99]));state.woodlandFinds={acorn:99,pinecone:99};
  for(const id of ['hummingbird','frog'])if(!state.discoveries.includes(id))state.discoveries.push(id);
  state.harvestReady=4;state.greenhouseReady=4;state.flowerReady=4;resetTestStory();
 }
 function toggleTestMode(){
- if(!testMode){save();normalState=JSON.parse(JSON.stringify(state));state=JSON.parse(JSON.stringify(state));testMode=true;seedTest()}
+ if(!DIAGNOSTIC_MODE)return false;
+ // Do not write the normal save when entering the sandbox.
+ if(!testMode){normalState=JSON.parse(JSON.stringify(state));state=JSON.parse(JSON.stringify(state));testMode=true;seedTest()}
  else{state=normalState||initial();try{const latest=localStorage.getItem(KEY),restored=latest&&restore(JSON.parse(latest));if(restored)state=restored}catch(e){}normalState=null;testMode=false;try{if(typeof sessionStorage!=='undefined')sessionStorage.removeItem(TEST_KEY)}catch(e){}}
  activeArea='journal';clearTransient();if(testMode)save();renderWallet();renderForest();renderSound();openTab('journal');return testMode
 }
-$('test-toggle').onclick=toggleTestMode;
+if(DIAGNOSTIC_MODE)$('test-toggle').onclick=toggleTestMode;
 $('reset').onclick=()=>{if(confirm(testMode?'Reset only the testing sandbox? Your ordinary adventure is safe.':'Start a new High Lake adventure? This clears your leaves, discoveries, buildings and kitchen progress on this device.')){state=initial();if(testMode)seedTest();clearTransient();save();renderWallet();renderForest();renderSound();openTab('forage')}};
 $('splash').dataset.scenery=state.scenery?'on':'off';
 $('splash-start').textContent=state.trips||state.leaves||state.built.length||state.round.found.length?'Continue your adventure':'Begin your adventure';

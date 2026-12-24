@@ -10,14 +10,14 @@ class El {
  setPointerCapture(){} hasPointerCapture(){return false}
  closest(){return null}
 }
-function harness(saved,withAudio=false,session={}){
+function harness(saved,withAudio=false,session={},search=""){
  class FakeAudio{constructor(){this.paused=true;this.src='';this.volume=1;this.loop=false}play(){this.paused=false;return Promise.resolve()}pause(){this.paused=true}}
 
  const all=new Map(),get=id=>{if(!all.has(id))all.set(id,new El());return all.get(id)};
  const store=saved?{'fox-and-fern.high-lake.v1':JSON.stringify(saved)}:{};
  const canvasCtx=new Proxy({getImageData(){return {data:new Uint8ClampedArray(144*144*4)}} , createLinearGradient(){return {addColorStop(){}}}}, {get(t,p){return p in t?t[p]:()=>{}},set(t,p,v){t[p]=v;return true}});
  const doc={hidden:false,getElementById:get,querySelectorAll:()=>[],createElement(tag){const e=new El();if(tag==='canvas'){e.getContext=()=>canvasCtx;e.toDataURL=()=>'data:image/png;base64,abc'}return e}};
- const ctx=vm.createContext({document:doc,localStorage:{getItem:k=>store[k],setItem:(k,v)=>store[k]=v},sessionStorage:{getItem:k=>session[k],setItem:(k,v)=>session[k]=v,removeItem:k=>delete session[k]},Path2D:class{},console,clearTimeout(){},setTimeout(){},window:{scrollTo(){},Audio:withAudio?FakeAudio:undefined},confirm:()=>true});
+ const ctx=vm.createContext({document:doc,localStorage:{getItem:k=>store[k],setItem:(k,v)=>store[k]=v},sessionStorage:{getItem:k=>session[k],setItem:(k,v)=>session[k]=v,removeItem:k=>delete session[k]},Path2D:class{},console,clearTimeout(){},setTimeout(){},URLSearchParams,window:{location:{search},scrollTo(){},Audio:withAudio?FakeAudio:undefined},confirm:()=>true});
  vm.runInContext(source,ctx);
  return{all,get,store,session,run:s=>vm.runInContext(s,ctx)}
 }
@@ -407,7 +407,7 @@ assert(n9saved.run('state.renovations.clinic&&state.renovations.garden&&state.re
 n9saved.run('openTab("refuge")');assert(n9saved.run('bouquetServed'));assert.equal(n9saved.get('new-bouquet').hidden,false);
 // God mode opens ordinary trails but keeps Badger and story gates, matures gardens, fills inventory, safely survives a same-tab reload,
 // and never writes sandbox points, ingredients or builds into the real save.
-const god=harness(),gr=god.run,gg=god.get;
+const god=harness(undefined,false,{},"?mode=diagnostic"),gr=god.run,gg=god.get;
 gr('state.leaves=27;save()');const norm=god.store['fox-and-fern.high-lake.v1'];
 assert(gr('toggleTestMode()'));assert(!gg('test-indicator').hidden);
 assert(gr('state.leaves>=10000&&trails.filter(t=>t.id!=="tabletop").every(trailUnlocked)&&!trailUnlocked(trailById("tabletop"))&&!metBadger()&&!state.picnicUnlocked&&Object.values(state.pantry).every(n=>n===99)&&Object.values(state.flowers).every(n=>n===99)'));
@@ -423,7 +423,7 @@ assert(gr('state.picnicUnlocked&&openPicnic()'));assert.equal(gg('picnic-menu').
 gr('openTab("haven")');gg('buildings').children.find(el=>el.id==='build-vegetables').children[2].onclick();
 assert(gr('gardenAge()>=2&&canHarvest()&&renovate("vegetables")'));assert.equal(god.store['fox-and-fern.high-lake.v1'],norm);
 gr('switchTrail("canoe");save()');
-const reloadedGod=harness(JSON.parse(norm),false,god.session);
+const reloadedGod=harness(JSON.parse(norm),false,god.session,"?mode=diagnostic");
 assert(reloadedGod.run('testMode&&state.activeTrail==="canoe"&&state.renovations.vegetables&&state.picnicUnlocked&&metBadger()'));
 reloadedGod.run('document.getElementById("reset").onclick()');
 assert(reloadedGod.run('testMode&&state.leaves>=10000&&!metBadger()&&!state.picnicUnlocked'));assert.equal(reloadedGod.store['fox-and-fern.high-lake.v1'],norm);
@@ -495,7 +495,7 @@ assert(harness(legacyDish).run('state.pendingDishes.join()==="soup,cider"&&state
 legacyDish.picnicVisited=true;
 assert(harness(legacyDish).run('state.pendingDishes.length===0&&state.cooked.soup===2'));
 // An advanced real save can test the first meeting again without changing real progress.
-const advanced=harness(),advRun=advanced.run;
+const advanced=harness(undefined,false,{},"?mode=diagnostic"),advRun=advanced.run;
 advRun('state.trips=15;state.leaves=400;state.discoveries.push("badger");state.built.push("cottage");state.renovations.cottage=true;state.picnicUnlocked=true;state.picnicVisited=true;state.cooked.cider=4;save()');
 const advancedSaved=advanced.store['fox-and-fern.high-lake.v1'];
 assert(advRun('toggleTestMode()&&!metBadger()&&!state.renovations.cottage&&!state.picnicUnlocked'));
@@ -518,3 +518,31 @@ ol('state.trips=8;switchTrail("orchard");state.round.layoutVersion=8;Object.assi
 const orchardResumed=harness(JSON.parse(orchardLegacy.store['fox-and-fern.high-lake.v1']));
 assert(orchardResumed.run('state.leaves===121&&state.round.found.join()==="apple"&&state.round.hinted.join()==="badger"&&state.round.layoutVersion===9&&JSON.stringify(state.round.items.find(x=>x.id==="badger"))===JSON.stringify(orchardBadger)'));
 console.log('1.1.1: fourfold orchard Badger, fixed pose, 1,000 collision-free first-meeting layouts and legacy round migration passed.');
+
+// 1.2: URL-gated diagnostics, explicit activation, and automatic exit.
+const diagnosticKey='fox-and-fern.high-lake.v1.test-sandbox',normalKey='fox-and-fern.high-lake.v1';
+const normal12=harness();normal12.run('state.leaves=73;save()');
+// The existing restore routine normalizes empty recipe counts on first reload.
+const gameSave=harness(JSON.parse(normal12.store[normalKey])).store[normalKey];
+assert(normal12.get('diagnostics').hidden&&normal12.get('test-indicator').hidden);
+assert(!normal12.get('test-toggle').onclick);
+assert(!normal12.run('toggleTestMode()'));
+normal12.run('seedTest();resetTestStory()');assert.equal(normal12.run('state.leaves'),73);
+const diag12=harness(JSON.parse(gameSave),false,{},'?mode=diagnostic');
+assert(!diag12.get('diagnostics').hidden&&diag12.get('test-indicator').hidden);
+assert(!diag12.run('testMode'));assert.equal(diag12.run('state.leaves'),73);
+assert(diag12.run('toggleTestMode()'));assert.equal(diag12.store[normalKey],gameSave);
+diag12.run('state.leaves=10555;save()');
+const reload12=harness(JSON.parse(gameSave),false,diag12.session,'?mode=diagnostic');
+assert(reload12.run('testMode&&state.leaves===10555'));
+const public12=harness(JSON.parse(gameSave),false,diag12.session);
+assert(public12.run('!testMode&&state.leaves===73'));
+assert(public12.get('diagnostics').hidden&&public12.get('test-indicator').hidden);
+assert.equal(public12.store[normalKey],gameSave);assert(!public12.session[diagnosticKey]);
+for(const search of ['?mode=normal','?mode=Diagnostic','?diagnostic=true','?mode=other']){
+ const h=harness(JSON.parse(gameSave),false,{},search);
+ assert(h.get('diagnostics').hidden&&!h.run('toggleTestMode()'));
+}
+assert(!harness(JSON.parse(gameSave),false,{},'?mode=diagnostic').run('testMode'));
+assert(html.includes('Fox &amp; Fern · Version 1.2')&&!html.includes('Fox &amp; Fern · Prototype'));
+console.log('1.2: diagnostic URL gate, default inactive mode, same-tab sandbox refresh, automatic normal-URL exit and unchanged original save passed.');
