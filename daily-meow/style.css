@@ -183,7 +183,7 @@ dialog::backdrop{background:#28282290}
 .scratch-cell{vertical-align:top}
 .scratch-choice{display:block;width:100%;min-height:36px;border:1.8px solid transparent;border-radius:2px;background:transparent;color:var(--ink);font:inherit;font-size:13px;line-height:1.14;font-weight:600;text-align:center;padding:5px 3px;white-space:normal;overflow-wrap:normal;touch-action:manipulation;transition:color .1s,background .1s}
 .scratch-choice+ .scratch-choice{margin-top:2px}
-.choice-crossed{color:#827b6b!important;text-decoration:line-through;text-decoration-thickness:1.7px;text-decoration-color:#9c7861;font-weight:400}
+.choice-crossed{color:#736959!important;text-decoration:line-through;text-decoration-thickness:1.7px;text-decoration-color:#9c7861;font-weight:400}
 .choice-confirmed{color:#224e48!important;border-color:#39766d!important;border-radius:999px!important;background:#e1ead8!important;font-weight:800!important}
 .scratch-choice:focus:not(:focus-visible){outline:none}
 .scratch-choice:disabled{opacity:1}
@@ -233,3 +233,116 @@ dialog::backdrop{background:#28282290}
 .cradle-board{width:min(100%,465px);border:2px solid #4a4b41;background:#d2c8b1}
 .floor-tile{background:#faf0dd}
 .cradle-instructions{max-width:460px}
+
+/* Optional reading settings. The normal view retains the same compact
+   notebook, while larger sizes grow vertically rather than clipping text. */
+:root{
+ --case-story-size:14px;--case-clue-size:15px;--case-choice-size:14px;
+ --case-label-size:12px;--case-name-size:13px;--case-legend-size:13px;--case-note-size:13px;
+ --case-touch:40px;--case-title-size:clamp(21px,5.5vw,28px);
+}
+:root[data-case-text="large"]{
+ --case-story-size:17px;--case-clue-size:18px;--case-choice-size:16px;
+ --case-label-size:13px;--case-name-size:15px;--case-legend-size:15px;--case-note-size:15px;
+ --case-touch:44px;--case-title-size:26px;
+}
+:root[data-case-text="extra-large"]{
+ --case-story-size:20px;--case-clue-size:21px;--case-choice-size:19px;
+ --case-label-size:14px;--case-name-size:17px;--case-legend-size:17px;--case-note-size:17px;
+ --case-touch:48px;--case-title-size:29px;
+}
+.case-head h2{font-size:var(--case-title-size)}
+.case-story{font-size:var(--case-story-size);line-height:1.5}
+.case-clues{font-size:var(--case-clue-size);line-height:1.45;gap:9px}
+.scratch-instructions{font-size:var(--case-note-size);line-height:1.35}
+.scratch-key{font-size:var(--case-legend-size)}
+.scratch-table th{font-size:var(--case-label-size);letter-spacing:.035em}
+.scratch-table .scratch-suspect{font-size:var(--case-name-size)}
+.scratch-choice{font-size:var(--case-choice-size);min-height:var(--case-touch);line-height:1.22;overflow-wrap:anywhere}
+:root[data-case-text]:not([data-case-text="standard"]) .case-check{font-size:var(--case-clue-size)}
+:root[data-case-text]:not([data-case-text="standard"]) #game:has(#suspectsPanel:not([hidden])) .intro,
+:root[data-case-text]:not([data-case-text="standard"]) #game:has(#suspectsPanel:not([hidden])) .scorebar,
+:root[data-case-text]:not([data-case-text="standard"]) #game:has(#suspectsPanel:not([hidden])) .feedback,
+:root[data-case-text]:not([data-case-text="standard"]) #game:has(#suspectsPanel:not([hidden])) .result p{font-size:var(--case-story-size)}
+:root[data-case-text]:not([data-case-text="standard"]) .scratch-header h2{font-size:var(--case-title-size)}
+/* On smaller screens, reclaim the name column for the three choices.
+   Keep the three category columns; place each suspect's name above its row. */
+@media(max-width:440px){
+ :root[data-case-text="extra-large"] .scratch-table{display:block}
+ :root[data-case-text="extra-large"] .scratch-table :is(thead,tbody){display:block}
+ :root[data-case-text="extra-large"] .scratch-table tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ :root[data-case-text="extra-large"] .scratch-table .suspect-column{display:none}
+ :root[data-case-text="extra-large"] .scratch-table .scratch-suspect{grid-column:1/-1;padding:8px 12px;text-align:left;border-top:1px solid var(--line)}
+ :root[data-case-text="extra-large"] .suspect-full{display:inline}
+ :root[data-case-text="extra-large"] .suspect-initial{display:none}
+ :root[data-case-text="extra-large"] .scratch-cell{min-width:0}
+}
+@media(max-width:360px){
+ :root[data-case-text="large"] .scratch-table{display:block}
+ :root[data-case-text="large"] .scratch-table :is(thead,tbody){display:block}
+ :root[data-case-text="large"] .scratch-table tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ :root[data-case-text="large"] .scratch-table .suspect-column{display:none}
+ :root[data-case-text="large"] .scratch-table .scratch-suspect{grid-column:1/-1;padding:8px 12px;text-align:left;border-top:1px solid var(--line)}
+ :root[data-case-text="large"] .suspect-full{display:inline}
+ :root[data-case-text="large"] .suspect-initial{display:none}
+ :root[data-case-text="large"] .scratch-cell{min-width:0}
+}
+.settings-toggle{display:grid;place-items:center;min-width:44px;min-height:44px;padding:0;line-height:1}
+.settings-toggle span{font-size:23px;font-family:Arial,"Segoe UI Symbol",sans-serif}
+.top-actions{gap:12px;align-items:center}
+.topbar .home-link{min-width:0;flex-shrink:1}
+@media(max-width:380px){.topbar{gap:5px}.top-actions{gap:8px}}
+.setting-group{padding:0;border:0;margin:0 0 20px;min-width:0}
+.setting-group legend{font-size:16px;font-weight:800;padding:0;margin-bottom:6px}
+.setting-help{color:var(--muted);font-size:14px;margin-bottom:6px}
+.setting-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.setting-choice{display:flex;justify-content:center;align-items:center;gap:6px;text-align:center;min-height:48px;border:1px solid var(--line);border-radius:3px;padding:8px 4px;font-size:14px;font-weight:700;cursor:pointer}
+.setting-choice input{width:16px;height:16px;margin:0;flex:none;accent-color:var(--teal)}
+.setting-choice:has(input:checked){background:var(--paper-light);border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+.setting-choice:has(input:focus-visible){outline:2px solid var(--teal);outline-offset:2px}
+.settings-done{width:100%}
+@media(max-width:360px){
+ .setting-choices{grid-template-columns:1fr}
+ .setting-choice{justify-content:flex-start;padding-inline:12px}
+}
+
+/* Night is a considered ink-and-paper palette, not a filter. Keep all
+   illustration colors and the playfield letter/piece contrast intact. */
+:root[data-theme="night"]{
+ color-scheme:dark;
+ --ink:#f3e9d5;--paper:#242824;--paper-light:#30382f;--muted:#c2bcae;--line:#697466;
+ --orange:#e78d48;--teal:#8fc6b5;--gold:#d9b647;--shadow:#080c0860;
+}
+[data-theme="night"] button:focus-visible,[data-theme="night"] a:focus-visible{outline-color:#9de0cc}
+[data-theme="night"] :is(.poster,.court,.result,dialog){border-color:#697466;box-shadow:3px 3px 0 #141914}
+[data-theme="night"] :is(.poster-description,.case-story,.scratch-instructions,.feedback,.cradle-story p,.cradle-instructions){color:#e0d8c6}
+[data-theme="night"] :is(.purr-poster,.suspects-poster) .poster-status,[data-theme="night"] .marigold-clue .cat-label{color:#efb770}
+[data-theme="night"] :is(.dink-poster,.cradle-poster) .poster-status,[data-theme="night"] .archive-row.current,[data-theme="night"] .reverse-shot{color:#9ed4c3}
+[data-theme="night"] .case-notebook{background:#30372e;border-color:#788174;border-left-color:#c69b51;box-shadow:3px 3px #171e17}
+[data-theme="night"] .case-clues li::marker{color:#dfb878}
+[data-theme="night"] .scratchpad{background:#30372e;border-color:#788174;box-shadow:2px 2px #171e17}
+[data-theme="night"] .scratch-header{border-top-color:#c69b51}
+[data-theme="night"] .scratch-table th{background:#46483b;border-color:#747b68;color:#f3e9d5}
+[data-theme="night"] .scratch-table .scratch-suspect{background:#3b443a;color:#f3e9d5}
+[data-theme="night"] .scratch-table :is(td,.scratch-suspect){border-color:#677363}
+[data-theme="night"] .scratch-suspect[data-suspect="winston"]{--suspect-ink:#9a9b91}
+[data-theme="night"] .choice-crossed{color:#b1b4a5!important;text-decoration-color:#c4a18a}
+[data-theme="night"] .choice-confirmed{color:#e0f4df!important;background:#3c5f4d!important;border-color:#8eb8a1!important}
+[data-theme="night"] .case-closed .choice-confirmed{color:#172e26!important;background:#a3cebc!important;border-color:#a3cebc!important}
+[data-theme="night"] .case-closed .scratch-choice:not(.choice-confirmed){opacity:.8}
+[data-theme="night"] .pair{background:#596454}
+[data-theme="night"] .pair.selected{background:#466f64;border-color:#9ed4c3;box-shadow:0 0 0 2px #486a5d}
+[data-theme="night"] .letter.bl{background:#252826;color:#fff8e9}
+[data-theme="night"] .court-tile{color:#292c27}
+[data-theme="night"] .court-tile.fixed{color:#254942}
+[data-theme="night"] .key{background:#485147;border-color:#798778;border-bottom-color:#1c251d;color:#f3e9d5}
+[data-theme="night"] .chip{background:#30382f;border-color:#697466}
+[data-theme="night"] .reverse-cost{color:#d7d1c1;border-color:#697466}
+[data-theme="night"] .feedback.bad{color:#f1ac96}
+[data-theme="night"] .result{background:#3b4233;border-color:#b8a16a}
+[data-theme="night"] .result .optimal{border-color:#857e65}
+[data-theme="night"] .stat{background:#30382f}
+[data-theme="night"] .cradle-board{background:#a99b83;border-color:#89917e;box-shadow:3px 3px #141914}
+[data-theme="night"] .floor-tile{background:#e8dbc3}
+[data-theme="night"] .trail-orange{--trail:#a05b29}
+[data-theme="night"] .trail-black{--trail:#303330}

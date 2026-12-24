@@ -180,16 +180,18 @@ function buildCase(){
   $('caseClues').replaceChildren(...p.clues.map(c=>el('li','',c.text)));
   const form=$('caseForm');form.replaceChildren();
   const table=el('table','scratch-table'),thead=el('thead'),head=el('tr'),tbody=el('tbody');
+  // Retain explicit semantics when the large-text layout uses CSS grid.
+  table.setAttribute('role','table');thead.setAttribute('role','rowgroup');tbody.setAttribute('role','rowgroup');head.setAttribute('role','row');
   const empty=el('th','suspect-column','');empty.setAttribute('scope','col');head.append(empty);
   const categories=[['Object',p.items],['Room',p.rooms],['Time',p.times]];
-  for(const [label] of categories){const th=el('th','',label);th.setAttribute('scope','col');head.append(th)}
+  for(const [label] of categories){const th=el('th','',label);th.setAttribute('scope','col');th.setAttribute('role','columnheader');head.append(th)}
   thead.append(head);table.append(thead,tbody);
   p.names.forEach((name,i)=>{
-    const row=el('tr'),heading=el('th','scratch-suspect');heading.setAttribute('scope','row');heading.setAttribute('aria-label',name);heading.dataset.suspect=name.toLowerCase();
+    const row=el('tr'),heading=el('th','scratch-suspect');row.setAttribute('role','row');heading.setAttribute('scope','row');heading.setAttribute('role','rowheader');heading.setAttribute('aria-label',name);heading.dataset.suspect=name.toLowerCase();
     const full=el('span','suspect-full',name),initial=el('abbr','suspect-initial',name[0]);initial.title=name;
     heading.append(full,initial);row.append(heading);
     categories.forEach(([label,values],d)=>{
-      const cell=el('td','scratch-cell');
+      const cell=el('td','scratch-cell');cell.setAttribute('role','cell');
       values.forEach((value,j)=>{
         const b=newButton(value,'scratch-choice',()=>markChoice(i,d,j));
         b.dataset.row=i;b.dataset.col=d;b.dataset.choice=j;
@@ -379,6 +381,26 @@ function archive(){
   const todayButton=newButton('Return to today','action secondary',()=>{date=today;preview=false;closeDialog();showHome()});
   todayButton.style.marginTop='12px';openDialog('Puzzle archive',[options,todayButton,wrap]);
 }
+function settings(){
+  const prefs=window.MEOW_PREFS.get();
+  function options(key,title,values,description){
+    const group=el('fieldset','setting-group'),legend=el('legend','',title);
+    group.append(legend);
+    if(description)group.append(el('p','setting-help',description));
+    const choices=el('div','setting-choices');
+    for(const [value,label] of values){
+      const row=el('label','setting-choice'),radio=document.createElement('input');
+      radio.type='radio';radio.name='setting-'+key;radio.value=value;radio.checked=prefs[key]===value;
+      radio.addEventListener('change',()=>{if(radio.checked)window.MEOW_PREFS.set(key,value)});
+      row.append(radio,el('span','',label));choices.append(row);
+    }
+    group.append(choices);return group;
+  }
+  const size=options('text','Text size',[['standard','Standard'],['large','Large'],['extra-large','Extra large']],'The Usual Suspects');
+  const theme=options('appearance','Appearance',[['light','Light'],['night','Night'],['device','Match device']]);
+  const done=newButton('Done','action settings-done',closeDialog);
+  openDialog('Settings',[size,theme,done]);
+}
 function stats(){
   const real=saved.real,today=E.localDate();
   const daily=d=>{const games=gamesFor(byDate.get(d));return !!games.length&&games.every(g=>completed(real[d]?.[g])&&keyMatches(g,real[d][g],byDate.get(d)))};
@@ -394,6 +416,7 @@ function stats(){
 $('homeBtn').addEventListener('click',showHome);
 $('archiveBtn').addEventListener('click',archive);
 $('statsBtn').addEventListener('click',stats);
+$('settingsBtn').addEventListener('click',settings);
 $('dialogClose').addEventListener('click',closeDialog);
 $('dialog').addEventListener('click',e=>{if(e.target===$('dialog'))closeDialog()});
 document.querySelectorAll('[data-game]').forEach(b=>b.addEventListener('click',()=>openGame(b.dataset.game)));
