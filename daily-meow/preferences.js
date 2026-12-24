@@ -1,12 +1,12 @@
 /* Display preferences have their own storage key; never touch puzzle progress. */
 (() => {
 'use strict';
-const KEY='daily-meow:preferences:v1', defaults={text:'standard',appearance:'light'};
+const mode=window.MEOW_MODE, defaults={text:'standard',appearance:'light'};
 const allowed={text:['standard','large','extra-large'],appearance:['light','night','device']};
 const dark=window.matchMedia('(prefers-color-scheme: dark)');
 let prefs={...defaults};
 try{
- const saved=JSON.parse(localStorage.getItem(KEY)||'null');
+ const saved=mode.loadPreferences();
  for(const k of Object.keys(allowed))if(allowed[k].includes(saved?.[k]))prefs[k]=saved[k];
 }catch{}
 function apply(){
@@ -18,7 +18,7 @@ function apply(){
 function set(key,value){
  if(!allowed[key]?.includes(value))return;
  prefs[key]=value;apply();
- try{localStorage.setItem(KEY,JSON.stringify(prefs))}catch{}
+ mode.savePreferences(prefs);
 }
 apply();
 if(dark.addEventListener)dark.addEventListener('change',apply);else dark.addListener(apply);

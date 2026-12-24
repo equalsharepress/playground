@@ -6,8 +6,9 @@
 <meta name="theme-color" content="#f6eedd"/>
 <meta name="description" content="A little daily wordplay and logic with Marigold and Winston."/>
 <title>The Daily Meow</title>
-<script src="preferences.js?v=8"></script>
-<link rel="stylesheet" href="style.css?v=8"/>
+<script src="mode.js?v=9"></script>
+<script src="preferences.js?v=9"></script>
+<link rel="stylesheet" href="style.css?v=9"/>
 </head>
 <body>
 <main id="app" class="app">
@@ -19,6 +20,7 @@
       <button id="settingsBtn" type="button" class="plain settings-toggle" aria-label="Settings" title="Settings"><span aria-hidden="true">⚙︎</span></button>
     </div>
   </header>
+  <aside id="diagnosticBanner" class="diagnostic-banner" hidden><span>Diagnostic mode · Test progress</span><a id="exitDiagnostic" href="./">Exit</a></aside>
   <section id="home" aria-label="Daily Meow front page">
     <h1 class="sr-only">The Daily Meow</h1>
     <div class="art masthead" role="img" aria-label="The Daily Meow — Winston and Marigold peek over the masthead"></div>
@@ -106,6 +108,6 @@
 <script src="puzzles.js?v=6"></script>
 <script src="logic.js?v=7"></script>
 <script src="logic-puzzles.js?v=7"></script>
-<script src="app.js?v=8"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>

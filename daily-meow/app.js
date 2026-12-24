@@ -3,15 +3,15 @@
 const E=globalThis.MEOW_ENGINE, L=globalThis.MEOW_LOGIC;
 const editions=globalThis.MEOW_EDITIONS.map(e=>({...e,...globalThis.MEOW_LOGIC_EDITIONS[e.date]}));
 const byDate=new Map(editions.map(x=>[x.date,x]));
-const KEY='daily-meow:launch-2026';
+const mode=window.MEOW_MODE,diagnostic=mode.diagnostic;
 const $=id=>document.getElementById(id);
-let saved={real:{},preview:{}};
-try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&typeof x==='object'&&x.real&&x.preview)saved=x}catch{}
-let storageOK=true;
-function save(){try{localStorage.setItem(KEY,JSON.stringify(saved))}catch{storageOK=false}}
-let date=E.localDate(), preview=false, game=null, selected=-1, message='', bad=false;
+let progress=mode.loadProgress(),storageOK=true;
+function save(){storageOK=mode.saveProgress(progress)}
+let date=mode.initialDate(editions,E.localDate()),game=null,selected=-1,message='',bad=false;
 const edition=()=>byDate.get(date);
-const bucket=()=>preview?saved.preview:saved.real;
+const bucket=()=>progress;
+$('diagnosticBanner').hidden=!diagnostic;
+$('exitDiagnostic').href=mode.normalURL;
 const names={purr:'Purrmutations',dink:'Dink',suspects:'The Usual Suspects',cradle:"Cat's Cradle"};
 const gameKeys=Object.keys(names), gamesFor=(e=edition())=>e?gameKeys.filter(g=>e[g]):[];
 const artClasses={purr:'purr-art',dink:'dink-art',suspects:'suspects-art',cradle:'cradle-art'};
@@ -67,7 +67,7 @@ function el(tag,cls,text){
 }
 function status(g){const s=stateFor(g);return completed(s)?'Solved ✓':s?.moves||s?.hints||s?.rows?.some(r=>r.some(v=>v>=0))||s?.paths?.some(p=>p.length>1)?'Continue →':'Play ↗'}
 function editionNumber(){return editions.findIndex(e=>e.date===date)+1}
-function label(){return preview?'Preview edition · '+E.displayDate(date):E.displayDate(date)}
+function label(){return diagnostic?'Test edition · '+E.displayDate(date):E.displayDate(date)}
 function showHome(){
   game=null;selected=-1;message='';bad=false;
   $('app').classList.remove('game-open');$('home').hidden=false;$('game').hidden=true;$('homeBtn').tabIndex=-1;
@@ -79,7 +79,7 @@ function showHome(){
     $('completion').append(el('span','',finished+' / '+games.length+' solved'));$('completion').setAttribute('aria-label',finished+' of '+games.length+' puzzles solved');
   }
   $('posters').hidden=!edition();$('noEdition').hidden=!!edition();
-  if(!edition())$('noEdition').textContent=date<editions[0].date?'The first Daily Meow arrives on Christmas Day, December 25! Visit the Archive and enable Test mode to preview the puzzles.':'No edition for this date yet. Visit the Archive to play earlier puzzles or preview test editions.';
+  if(!edition())$('noEdition').textContent=date<editions[0].date?'The first Daily Meow arrives on Christmas Day, December 25!':'No edition for this date yet. Visit the Archive to play earlier puzzles.';
   for(const g of gameKeys){document.querySelector('[data-game='+g+']').hidden=!games.includes(g);$(g+'Status').textContent=status(g)}
   window.scrollTo(0,0);
 }
@@ -87,7 +87,7 @@ function openGame(g){
   if(!gamesFor().includes(g))return;
   activeTrail=-1;drag=null;game=g;selected=g==='dink'?0:-1;message='';bad=false;
   $('home').hidden=true;$('game').hidden=false;$('app').classList.add('game-open');$('homeBtn').tabIndex=0;
-  $('gameTitle').textContent=names[g];$('gameEdition').textContent=(preview?'PREVIEW · ':'')+'EDITION '+String(editionNumber()).padStart(3,'0');
+  $('gameTitle').textContent=names[g];$('gameEdition').textContent=(diagnostic?'TEST · ':'')+'EDITION '+String(editionNumber()).padStart(3,'0');
   $('gameArt').className='art game-art '+artClasses[g];
   $('gameIntro').textContent=intro[g];
   for(const key of gameKeys)$(key+'Panel').hidden=key!==g;
@@ -362,24 +362,32 @@ function openDialog(title,children){
 function closeDialog(){if($('dialog').open)$('dialog').close()}
 function archive(){
   const today=E.localDate(),wrap=el('div','');
-  const options=el('div','test-options');const label=el('label','');
-  const check=document.createElement('input');check.type='checkbox';check.checked=preview;label.append(check,document.createTextNode('Test mode: preview future editions'));options.append(label,el('p','tiny','Test mode uses separate saved progress and never counts toward real statistics.'));
-  function fill(){
-    wrap.replaceChildren();
-    const allowed=editions.filter(e=>check.checked||e.date<=today);
-    if(!check.checked)allowed.reverse();
-    if(!allowed.length)wrap.append(el('p','dialog-copy','No editions have been released yet.'));
-    for(const e of allowed){
-      const b=newButton('','archive-row'+(date===e.date&&preview===check.checked?' current':''),()=>{preview=check.checked;date=e.date;closeDialog();showHome()});
-      b.append(el('span','',E.displayDate(e.date)));
-      const data=(check.checked?saved.preview:saved.real)[e.date]||{};
-      b.append(el('span','tiny',gamesFor(e).filter(g=>completed(data[g])&&keyMatches(g,data[g],e)).length+'/'+gamesFor(e).length));
-      wrap.append(b);
-    }
+  const allowed=mode.availableEditions(editions,today);
+  if(!allowed.length)wrap.append(el('p','dialog-copy','No editions have been released yet.'));
+  for(const e of allowed){
+    const b=newButton('','archive-row'+(date===e.date?' current':''),()=>{date=e.date;closeDialog();showHome()});
+    b.append(el('span','',E.displayDate(e.date)));
+    const data=progress[e.date]||{};
+    b.append(el('span','tiny',gamesFor(e).filter(g=>completed(data[g])&&keyMatches(g,data[g],e)).length+'/'+gamesFor(e).length));
+    wrap.append(b);
   }
-  check.addEventListener('change',fill);fill();
-  const todayButton=newButton('Return to today','action secondary',()=>{date=today;preview=false;closeDialog();showHome()});
-  todayButton.style.marginTop='12px';openDialog('Puzzle archive',[options,todayButton,wrap]);
+  const todayButton=newButton('Return to today','action secondary',()=>{date=mode.initialDate(editions,today);closeDialog();showHome()});
+  const controls=el('div','archive-controls');controls.append(todayButton);
+  const children=[];
+  if(diagnostic){
+    const options=el('div','test-options');
+    options.append(el('p','', 'Test mode · All scheduled editions are available.'),el('p','tiny','Progress and preferences are isolated from normal play.'));
+    if(edition()){
+      const reset=newButton('Reset this test edition','action secondary',()=>{
+        if(!window.confirm('Reset test progress for '+E.displayDate(date)+'? Normal play will be unaffected.'))return;
+        delete progress[date];save();closeDialog();showHome();
+      });
+      controls.append(reset);
+    }
+    children.push(options);
+  }
+  children.push(controls,wrap);
+  openDialog(diagnostic?'Test archive':'Puzzle archive',children);
 }
 function settings(){
   const prefs=window.MEOW_PREFS.get();
@@ -402,16 +410,16 @@ function settings(){
   openDialog('Settings',[size,theme,done]);
 }
 function stats(){
-  const real=saved.real,today=E.localDate();
+  const real=progress,today=diagnostic?date:E.localDate();
   const daily=d=>{const games=gamesFor(byDate.get(d));return !!games.length&&games.every(g=>completed(real[d]?.[g])&&keyMatches(g,real[d][g],byDate.get(d)))};
-  const finished=Object.entries(real).filter(([d])=>d<=today).flatMap(([d,v])=>gamesFor(byDate.get(d)).filter(g=>completed(v[g])&&keyMatches(g,v[g],byDate.get(d))).map(g=>v[g]));
+  const finished=Object.entries(real).filter(([d])=>diagnostic||d<=today).flatMap(([d,v])=>gamesFor(byDate.get(d)).filter(g=>completed(v[g])&&keyMatches(g,v[g],byDate.get(d))).map(g=>v[g]));
   let d=today,streak=0;if(!daily(d))d=E.dateShift(d,-1);
   while(daily(d)){streak++;d=E.dateShift(d,-1)}
   const grid=el('div','stats-grid');
-  for(const [n,label] of [[finished.length,'Puzzles solved'],[finished.filter(s=>s.perfect).length,'Perfect word games'],[Object.keys(real).filter(d=>d<=today&&daily(d)).length,'Full editions'],[streak,'Day streak']]){
+  for(const [n,label] of [[finished.length,'Puzzles solved'],[finished.filter(s=>s.perfect).length,'Perfect word games'],[Object.keys(real).filter(d=>(diagnostic||d<=today)&&daily(d)).length,'Full editions'],[streak,'Day streak']]){
     const stat=el('div','stat');stat.append(el('strong','',String(n)),el('span','',label));grid.append(stat);
   }
-  openDialog('Your statistics',[grid,el('p','dialog-copy',storageOK?'Complete all puzzles in an edition to extend your edition streak. Progress is stored on this device.':'Local storage is unavailable; progress may be lost when you close this page.')]);
+  openDialog(diagnostic?'Test statistics':'Your statistics',[grid,el('p','dialog-copy',!storageOK?'Local storage is unavailable; progress may be lost when you close this page.':diagnostic?'Test results only. The streak is measured through the selected edition.':'Complete all puzzles in an edition to extend your edition streak. Progress is stored on this device.')]);
 }
 $('homeBtn').addEventListener('click',showHome);
 $('archiveBtn').addEventListener('click',archive);
@@ -427,7 +435,7 @@ document.addEventListener('keydown',e=>{
 });
 let lastToday=E.localDate();
 document.addEventListener('visibilitychange',()=>{
-  const now=E.localDate();if(!document.hidden&&now!==lastToday){if(!preview&&date===lastToday){date=now;closeDialog();showHome()}lastToday=now}
+  const now=E.localDate();if(!document.hidden&&now!==lastToday){if(!diagnostic&&date===lastToday){date=now;closeDialog();showHome()}lastToday=now}
 });
 showHome();
 })();

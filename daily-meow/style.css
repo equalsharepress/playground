@@ -115,8 +115,11 @@ dialog::backdrop{background:#28282290}
 .archive-row{background:transparent;border:none;border-bottom:1px solid var(--line);width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;padding:14px 2px;font-size:14px;font-weight:700}
 .archive-row.current{color:#165f5d}.archive-row .tiny{white-space:nowrap}
 .test-options{border-bottom:1px solid var(--line);padding-bottom:10px;margin-top:4px;font-size:13px;line-height:1.4}
-.test-options label{display:flex;gap:9px;align-items:center;font-weight:700}
-.test-options input{width:19px;height:19px;accent-color:var(--teal)}
+.test-options>p:first-child{font-weight:700}
+.archive-controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.archive-controls .action{flex:1}
+.diagnostic-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 10px;margin:-5px 0 12px;border:1px dashed var(--line);color:var(--muted);font-size:12px;font-weight:700}
+.diagnostic-banner a{min-height:32px;display:flex;align-items:center;color:var(--ink)}
 .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
 .stat{padding:15px 9px;background:#efe0c5;border:1px solid var(--line)}
 .stat strong{font-size:30px;display:block;line-height:1}.stat span{font-size:13px;color:var(--muted)}
@@ -183,7 +186,7 @@ dialog::backdrop{background:#28282290}
 .scratch-cell{vertical-align:top}
 .scratch-choice{display:block;width:100%;min-height:36px;border:1.8px solid transparent;border-radius:2px;background:transparent;color:var(--ink);font:inherit;font-size:13px;line-height:1.14;font-weight:600;text-align:center;padding:5px 3px;white-space:normal;overflow-wrap:normal;touch-action:manipulation;transition:color .1s,background .1s}
 .scratch-choice+ .scratch-choice{margin-top:2px}
-.choice-crossed{color:#736959!important;text-decoration:line-through;text-decoration-thickness:1.7px;text-decoration-color:#9c7861;font-weight:400}
+.choice-crossed{color:#786f60!important;text-decoration:line-through;text-decoration-thickness:1.7px;text-decoration-color:#af927e;font-weight:400}
 .choice-confirmed{color:#224e48!important;border-color:#39766d!important;border-radius:999px!important;background:#e1ead8!important;font-weight:800!important}
 .scratch-choice:focus:not(:focus-visible){outline:none}
 .scratch-choice:disabled{opacity:1}
@@ -192,7 +195,7 @@ dialog::backdrop{background:#28282290}
    shakes every confirmation as one set; it conveys no per-cell hints. */
 .case-closed .choice-confirmed{color:#fff6e4!important;border-color:#224e48!important;background:#224e48!important}
 @media(prefers-reduced-motion:no-preference){
- .scratchpad.deduction-no .choice-confirmed{animation:deduction-no .32s ease-in-out}
+ .scratchpad.deduction-no .scratch-choice.choice-confirmed{animation:deduction-no .32s ease-in-out}
 }
 @keyframes deduction-no{0%,100%{transform:translateX(0)}12.5%,62.5%{transform:translateX(-2px)}37.5%,87.5%{transform:translateX(2px)}}
 .case-closed .scratch-choice:not(.choice-confirmed){opacity:.7}
@@ -326,7 +329,7 @@ dialog::backdrop{background:#28282290}
 [data-theme="night"] .scratch-table .scratch-suspect{background:#3b443a;color:#f3e9d5}
 [data-theme="night"] .scratch-table :is(td,.scratch-suspect){border-color:#677363}
 [data-theme="night"] .scratch-suspect[data-suspect="winston"]{--suspect-ink:#9a9b91}
-[data-theme="night"] .choice-crossed{color:#b1b4a5!important;text-decoration-color:#c4a18a}
+[data-theme="night"] .choice-crossed{color:#a1a597!important;text-decoration-color:#ad927e}
 [data-theme="night"] .choice-confirmed{color:#e0f4df!important;background:#3c5f4d!important;border-color:#8eb8a1!important}
 [data-theme="night"] .case-closed .choice-confirmed{color:#172e26!important;background:#a3cebc!important;border-color:#a3cebc!important}
 [data-theme="night"] .case-closed .scratch-choice:not(.choice-confirmed){opacity:.8}
