@@ -1,7 +1,8 @@
 /* Shared, UI-independent puzzle logic. */
 (() => {
   'use strict';
-  const {words, popularity} = globalThis.MEOW_LEXICON;
+  const {words, popularity, editorialAvoid=[]} = globalThis.MEOW_LEXICON;
+  const flagged = new Set(editorialAvoid);
   const dictionary = new Set(words);
   const A = 'abcdefghijklmnopqrstuvwxyz';
   const graph = new Map();
@@ -31,24 +32,43 @@
   };
   // Among equally short paths, prefer one whose least familiar intermediate
   // word is still familiar; break ties by total log popularity.
-  const route=(start,target)=>{
+  const bestRoute=(start,target,avoidFlagged=false)=>{
     const d=distances(target);
-    if(!d.has(start)) return null;
+    if(!dictionary.has(start)||!dictionary.has(target)||!d.has(start)||
+      (avoidFlagged&&(flagged.has(start)||flagged.has(target)))) return null;
     const memo=new Map([[target,{path:[target],floor:Infinity,score:0}]]);
     function best(w){
       if(memo.has(w))return memo.get(w);
       let winner=null;
       for(const n of neighbors(w)){
-        if(d.get(n)!==d.get(w)-1)continue;
-        const suffix=best(n),p=n===target?Infinity:(popularity[n]||0);
+        if(d.get(n)!==d.get(w)-1||(avoidFlagged&&flagged.has(n)))continue;
+        const suffix=best(n);if(!suffix)continue;
+        const p=n===target?Infinity:(popularity[n]||0);
         const option={path:[w,...suffix.path],floor:Math.min(p,suffix.floor),score:suffix.score+(n===target?0:Math.log1p(p))};
         if(!winner||option.floor>winner.floor||option.floor===winner.floor&&(option.score>winner.score||option.score===winner.score&&option.path.join().localeCompare(winner.path.join())<0))winner=option;
       }
       memo.set(w,winner);
       return winner;
     }
-    return best(start).path;
+    return best(start)?.path??null;
   };
+  const route=(start,target)=>bestRoute(start,target);
+  // A flagged word is on at least one shortest ladder exactly when the two
+  // breadth-first distances through it sum to the full-graph par. This also
+  // checks both endpoints (distance zero). No path enumeration is necessary.
+  function shortestPathFlags(start,target){
+    if(!dictionary.has(start)||!dictionary.has(target))return [];
+    const from=distances(start),to=distances(target),par=from.get(target);
+    if(!Number.isFinite(par))return [];
+    return [...flagged].filter(w=>from.get(w)+to.get(w)===par);
+  }
+  function editorialEligible(start,target){
+    return start!==target&&dictionary.has(start)&&dictionary.has(target)&&
+      distances(start).has(target)&&!shortestPathFlags(start,target).length;
+  }
+  // Defense in depth: only show an unflagged example that is optimal on the
+  // FULL playable graph. If none exists, omit the example, never change par.
+  const editorialRoute=(start,target)=>bestRoute(start,target,true);
   function swap(order, i, j){const a=order.slice();[a[i],a[j]]=[a[j],a[i]];return a}
   function cyclePar(order) {
     const seen=new Set();let cycles=0;
@@ -72,5 +92,5 @@
     }
     return trail;
   }
-  globalThis.MEOW_ENGINE={rallyRoute,dictionary,neighbors,distances,route,swap,cyclePar,isSolved,changeCount,localDate,dateShift,displayDate};
+  globalThis.MEOW_ENGINE={rallyRoute,dictionary,neighbors,distances,route,shortestPathFlags,editorialEligible,editorialRoute,swap,cyclePar,isSolved,changeCount,localDate,dateShift,displayDate};
 })();

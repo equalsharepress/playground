@@ -345,7 +345,10 @@ function renderResult(s){
   box.append(el('p','',game==='suspects'?'Marigold: “We have a lead.” Winston: “I have an alibi.”':game==='cradle'?'Winston: “Finally, a puzzle with a sensible ending.”':s.perfect?'Marigold: “You deserve a treat.” Winston: “We deserve a treat.”':'Winston: “Excellent. Now we can get back to napping.”'));
   if(game==='dink'){
     box.append(el('p','optimal','Your rally: '+s.path.map(w=>w.toUpperCase()).join(' → ')));
-    if(!s.perfect)box.append(el('p','optimal','One optimal rally: '+E.route(...edition().dink).map(w=>w.toUpperCase()).join(' → ')));
+    if(!s.perfect){
+      const example=E.editorialRoute(...edition().dink);
+      if(example)box.append(el('p','optimal','One optimal rally: '+example.map(w=>w.toUpperCase()).join(' → ')));
+    }
   }
   const buttons=el('div','result-actions');
   const games=gamesFor(), i=games.indexOf(game), next=games.slice(i+1).concat(games.slice(0,i)).find(g=>!completed(stateFor(g)));

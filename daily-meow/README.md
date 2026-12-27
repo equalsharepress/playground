@@ -1,11 +1,11 @@
-# The Daily Meow · Christmas launch · v0.10
+# The Daily Meow · Christmas launch · v0.11
 
 A mobile-first collection of original daily word and logic puzzles, with Marigold and Winston as editors. No backend, package install, or external runtime dependencies.
 
 ## The games
 
 - **Purrmutations:** two clued words are scrambled using the same permutation. Swap paired columns to solve both. All column pairs are unique, so the optimal swap count is the number of columns minus the number of cycles.
-- **Dink:** transform a four-letter starting word into a target, changing exactly one letter to form another valid word. The word graph's breadth-first distances determine par. Vocabulary and frequency data are adapted from Kyle's [Poople+](https://github.com/kylenovak29/poopleplus); a handful of inappropriate words were filtered for this family edition. Par is the minimum number of shots. Optimal examples prefer familiar intermediate words.
+- **Dink:** transform a four-letter starting word into a target, changing exactly one letter to form another valid word. The word graph's breadth-first distances determine par. Vocabulary and frequency data are adapted from Kyle's [Poople+](https://github.com/kylenovak29/poopleplus); the unfiltered Poople+ vocabulary and ordinary four-letter words from its frequency table are accepted (3,142 words). The separate editorial avoid list never restricts a player's shots. Par is the minimum number of shots on the full graph. New endpoints must have no flagged word on ANY shortest path; automatic examples prefer familiar unflagged intermediate words.
 - **The Usual Suspects:** detective notebook with a three-state scratchpad (possible, ruled out, confirmed). Match each suspect to a different object, room and chronological time. All cases have three suspects (the two cats and either Barb or Gary), with Breakfast, Lunch and Dinner as times. Tap a choice to cycle its marks and submit complete deductions; there are no per-clue hints or forced guesses. Constraint enumeration verifies one solution per case. Confirmed choices use softly shaded pills. An incorrect check causes a short, subtle shake of all confirmed puzzle-word pills together (not the legend) (disabled for reduced-motion preferences); the solved scratchpad and legend use dark teal pills with cream text.
 - **Cat's Cradle:** guide Marigold and Winston to their own beds, using every open square without crossing or sharing trails. Draw or tap adjacent floor tiles; tap a previously drawn trail tile to shorten or select it. Hand-illustrated WebP cats, cushioned beds and obstacles match the poster palette. Obstacles are impassable. Directional pawprints mark the routes on a uniform cream floor. All tiles are unshaded, including obstacles and pawprint paths. Collectible terrapin figurines join the obstacles. Exhaustive path enumeration verifies one solution per board. All boards are 6×6. Cosmetic changes to titles, captions or obstacle artwork preserve saved trails; only changes in board geometry invalidate them.
 - Every legal swap or shot counts, including a move back to a previously visited word. Dink’s Reverse shot backtracks along the active route and counts as one shot; no free undo, hints or restart. A perfect game requires par (legacy assisted games retain their original score). Completion advances to the next unsolved daily puzzle, if any.
@@ -17,6 +17,27 @@ A mobile-first collection of original daily word and logic puzzles, with Marigol
 ## Christmas welcome
 
 The launch card appears on December 25, 2026, according to the player’s local calendar, and only until dismissed in that browser. It uses a dedicated dismissal key, separate from both normal and test progress and preferences. Its original Christmas illustration loads only when the card is displayed. On December 26 the front page is uninterrupted; no later deployment is needed. The diagnostic Archive includes **Preview Christmas welcome** on every date, with no effect on the public dismissal key or the selected test edition.
+
+## Dink vocabulary and editorial policy
+
+The player can use every word in the playable dictionary, regardless of editorial flags. The source vocabulary is the original Poople+ list plus 39 ordinary four-letter words in its corpus-frequency table that were absent from the list. The 41 editorial flags preserve the previous filter (except the ordinary word HAND) and include additional potentially objectionable terms already present in the list. The flag list affects publication and automatic solution examples only, not legal shots or par.
+
+For proposed endpoints `s,t`, compute shortest-path distances from both endpoints on the full graph. Reject the pair whenever a flagged word `w` satisfies `d(s,w) + d(w,t) = d(s,t)`. This catches any flagged endpoint as well as every flagged intermediate on any shortest ladder. `editorialEligible` implements the test and the offline validator and calendar curator enforce it. `editorialRoute` separately finds a clean full-graph-optimal example; omit the example if no clean optimal route exists. A player's own rally can still contain any legal word they entered.
+
+The released December 25–27 puzzles are unchanged, including their pars. December 27 is the single expressly grandfathered pair: it has an alternative shortest ladder through a flagged word, but its automatic example is clean and its par remains 5. Nine future pairs were adjusted to satisfy the stronger policy; the published calendar and saved progress are otherwise unchanged. The versioned puzzle key automatically discards incompatible diagnostic previews only.
+
+### Word list attribution
+
+Copyright 2000–2011 Kevin Atkinson.
+Permission to use, copy, modify, distribute and sell these word lists, the
+associated scripts, the output created from the scripts, and its documentation
+for any purpose is hereby granted without fee, provided that the above
+copyright notice appears in all copies and that both that copyright notice
+and this permission notice appear in supporting documentation.
+Kevin Atkinson makes no representations about suitability for any purpose.
+It is provided "as is" without express or implied warranty.
+Original list and license information: https://wordlist.aspell.net/ .
+The frequency signal is a historical corpus count, not a modern general-English frequency estimate.
 
 ## Developer diagnostic mode
 
@@ -33,6 +54,6 @@ Treat `window.MEOW_MODE.diagnostic` as the single gate for any future developer-
 
 `logic.js` contains independent mystery and spatial validators, solution enumeration, and trail editing; `logic-puzzles.js` is the curated, date-indexed logic inventory. `assets/logic-posters.webp` contains the companion screen-print-inspired artwork; individual transparent `assets/pieces-*.webp` sprites provide the illustrated game tokens. `tools/upgrade-cradle.js` and `tools/generate-logic.js` are legacy prototype tools, not live generators. `editorial/word-calendar.psv` and `editorial/logic-calendar.psv` are pipe-separated editorial inventories for the 56 new winter editions. `tools/curate-calendar.js` builds the explicit calendar using reproducible seeded constraint and path generation; retain the original ten holiday entries when regenerating. Never regenerate published editions. The targeted pre-launch conversion is documented in the Git history and can be reproduced using `tools/standardize-calendar.js` against the original v0.6 logic inventory and updated editorial table.
 
-Run `node tools/validate.js` to verify date sequence, unique column pairs, permutation par, Dink endpoints and shortest paths, unique solutions to each mystery and floor plan, and legal trail edits. Run `node tools/test-welcome.js` to verify the one-day gate, dismissal and diagnostic replay isolation. Run `node tools/test-diagnostics.js` to verify URL gating, edition visibility, storage isolation and exit behavior. Run `node tools/test-preferences.js` to verify preference persistence, device-theme updates and independence from game progress. Run `node tools/analyze-dink.js` to count distinct unordered endpoint pairs by par and optional popularity threshold.
+Run `node tools/validate.js` to verify date sequence, unique column pairs, permutation par, Dink endpoints and shortest paths, unique solutions to each mystery and floor plan, and legal trail edits. Run `node tools/test-welcome.js` to verify the one-day gate, dismissal and diagnostic replay isolation. Run `node tools/test-diagnostics.js` to verify URL gating, edition visibility, storage isolation and exit behavior. Run `node tools/test-preferences.js` to verify preference persistence, device-theme updates and independence from game progress. Run `node tools/test-dink-editorial.js` to test word acceptance, all-shortest-path editorial checks, clean examples and the published-edition exception. Run `node tools/analyze-dink.js` to count editorially eligible unordered endpoint pairs by par and popularity threshold.
 
 This remains an experimental gift project, deliberately outside the book exploration registry. Remaining work includes physical-phone playtesting, difficulty calibration, and editorial review and future calendar extensions.

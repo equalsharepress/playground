@@ -21,8 +21,15 @@ for(let i=0;i<editions.length;i++){
  assert(e.dink.every(w=>E.dictionary.has(w)));
  const dinkKey=[...e.dink].sort().join("|");assert(!dinkPairs.has(dinkKey));dinkPairs.add(dinkKey);
  const purrKey=[...p.words].sort().join("|");assert(!purrPairs.has(purrKey));purrPairs.add(purrKey);
- const route=E.route(...e.dink);
+ // Dec 27 was already released when the complete vocabulary was restored.
+ // Its par and endpoints remain stable; the displayed route is still clean.
+ const legacy=e.date==='2026-12-27'&&dinkKey==='corn|rice';
+ assert.deepEqual(E.shortestPathFlags(...e.dink),legacy?['cock']:[],e.date+' flagged words on a shortest Dink ladder');
+ if(legacy)assert.equal(E.distances(e.dink[0]).get(e.dink[1]),5);
+ else assert(E.editorialEligible(...e.dink),e.date+' editorially ineligible endpoints');
+ const route=E.editorialRoute(...e.dink);
  assert(route?.length>1);
+ assert(route.every(w=>!MEOW_LEXICON.editorialAvoid.includes(w)),e.date+' display route must be clean');
  assert.equal(route[0],e.dink[0]);assert.equal(route.at(-1),e.dink[1]);
  assert(route.every((w,i)=>!i||E.changeCount(w,route[i-1])===1));
  assert.equal(route.length-1,E.distances(e.dink[1]).get(e.dink[0]));

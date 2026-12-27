@@ -103,7 +103,8 @@ for(let i=0;i<wordRows.length;i++){
  const date=E.dateShift('2027-01-04',i),[a,b,c,d,start,target]=wordRows[i];
  assert.equal(a.length,b.length,date+' word lengths');
  assert.equal(new Set([...a].map((v,j)=>v+b[j])).size,a.length,date+' paired columns must be distinguishable');
- const route=E.route(start,target);assert(route&&route.length>=5&&route.length<=8,date+' Dink difficulty');
+ assert(E.editorialEligible(start,target),date+' flagged word on a shortest Dink ladder');
+ const route=E.editorialRoute(start,target);assert(route&&route.length>=5&&route.length<=8,date+' Dink difficulty');
  let order;do{order=shuffle(Array.from({length:a.length},(_,j)=>j))}while(E.cyclePar(order)<Math.max(3,a.length-3));
  outWords.push({date,purr:{words:[a,b],clues:[c,d],order},dink:[start,target]});
  const [title,story,human,items,rooms,boardTitle,caption,required]=logicRows[i];
