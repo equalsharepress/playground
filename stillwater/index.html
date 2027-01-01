@@ -18,10 +18,16 @@
   #intro.gone { opacity:0; }
   h1 { font-size:clamp(29px, 8.2vw, 47px); font-weight:400; letter-spacing:.14em; margin:0 0 12px; color:#9d9b87; text-shadow:0 1px 12px #050807; }
   #intro p { margin:0; font-family:system-ui,sans-serif; font-size:12px; letter-spacing:.045em; color:#747b72; line-height:1.7; }
-  #settings { position:fixed; right:calc(env(safe-area-inset-right, 0px) + 11px); bottom:calc(env(safe-area-inset-bottom, 0px) + 12px); background:none; border:0; color:#77817a; width:48px; height:48px; display:grid; place-items:center; opacity:.7; transition:opacity 1.8s ease; border-radius:50%; cursor:pointer; }
-  #settings.hidden { opacity:0; pointer-events:none; }
-  #settings:focus-visible, #settings:hover { opacity:1; color:#aeb3a7; outline:1px solid #46514b; }
-  #settings svg { width:22px; height:22px; }
+  .pond-control { position:fixed; bottom:calc(env(safe-area-inset-bottom, 0px) + 12px); background:none; border:0; color:#77817a; width:48px; height:48px; display:grid; place-items:center; opacity:.7; transition:opacity 1.8s ease; border-radius:50%; cursor:pointer; }
+  #settings { right:calc(env(safe-area-inset-right, 0px) + 11px); }
+  #fullscreen { left:calc(env(safe-area-inset-left, 0px) + 11px); }
+  .pond-control.hidden { opacity:0; pointer-events:none; }
+  .pond-control[hidden] { display:none; }
+  .pond-control:not(.hidden):focus-visible, .pond-control:not(.hidden):hover { opacity:1; color:#aeb3a7; outline:1px solid #46514b; }
+  .pond-control svg { width:21px; height:21px; }
+  #fullscreen .exit { display:none; }
+  #fullscreen[aria-pressed="true"] .enter { display:none; }
+  #fullscreen[aria-pressed="true"] .exit { display:block; }
   #panel { position:fixed; inset:auto 16px calc(env(safe-area-inset-bottom, 0px) + 16px); max-width:360px; width:calc(100% - 32px); margin:0 auto; border:1px solid #29342f; border-radius:18px; background:#0e1616; color:#b2b4a8; padding:20px; font-family:system-ui,sans-serif; box-shadow:0 14px 42px #0009; }
   #panel::backdrop { background:#0007; }
   #panel h2 { font-size:16px; font-weight:500; margin:0 0 20px; color:#c3c3b3; }
@@ -36,17 +42,23 @@
   .panel-actions button:disabled { display:none; }
   button:focus-visible, input:focus-visible { outline:2px solid #9eaa98; outline-offset:3px; }
   .sr-only { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; white-space:nowrap; }
-  @media(prefers-reduced-motion:reduce){ #intro, #settings { transition:none; } }
+  @media(prefers-reduced-motion:reduce){ #intro, .pond-control { transition:none; } }
 </style>
 </head>
 <body>
 <canvas id="pond" tabindex="0" role="application" aria-label="Stillwater pond. Touch or drag across the surface to make ripples. Press Space or Enter to make a ripple." aria-describedby="instructions"></canvas>
-<div class="sr-only" id="instructions">There is no objective. Leaves drift in response to your touch. The pond gently grows still and dark when left alone.</div>
+<div class="sr-only" id="instructions">There is no objective. Touch the water to create ripples, or swipe to create a current. Leaves respond to the water. The pond gently grows still and dark when left alone.</div>
 <div id="intro" aria-hidden="true">
   <h1>Stillwater</h1>
   <p>Touch the surface. Let the leaves drift.</p>
 </div>
-<button id="settings" aria-label="Pond settings" title="Pond settings">
+<button id="fullscreen" class="pond-control" aria-label="Enter full screen" title="Enter full screen" aria-pressed="false" hidden>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path class="enter" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>
+    <path class="exit" d="M4 9h5V4M15 4v5h5M20 15h-5v5M9 20v-5H4"/>
+  </svg>
+</button>
+<button id="settings" class="pond-control" aria-label="Pond settings" title="Pond settings">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><path d="M5 8h14M5 16h14"/><circle cx="10" cy="8" r="2.4" fill="#080d0e"/><circle cx="15" cy="16" r="2.4" fill="#080d0e"/></svg>
 </button>
 <dialog id="panel" aria-labelledby="settings-title">
@@ -57,7 +69,6 @@
   </label>
   <label class="setting inline">Less motion <input id="less-motion" type="checkbox"></label>
   <div class="panel-actions">
-    <button id="fullscreen" type="button">Full screen</button>
     <button id="close" type="button">Return to pond</button>
   </div>
 </dialog>
@@ -88,7 +99,7 @@
   const bg=backdrop.getContext('2d',{alpha:false});
   let width=1,height=1,dpr=1,scale=1,renderId=0,lastTime=0;
   let lastTouch=performance.now(), startTime=lastTouch, uiTime=lastTouch;
-  let elapsed=0, light=1, ripples=[], leaves=[], held=null, pointer=null;
+  let elapsed=0, light=1, ripples=[], leaves=[], pointer=null;
   let lastRipple=0, introDismissed=false;
   const QUIET_AFTER=18000, DARK_AFTER=110000, MAX_RIPPLES=44;
   const leafPalettes=[
@@ -170,7 +181,7 @@
   const leafPaths=Object.fromEntries(kinds.map(k=>[k,leafShape(k)]));
   function newLeaf(x,y,alpha=1){
     const kind=choose(kinds);
-    return {x,y,kind,palette:choose(leafPalettes),size:rand(19,30)*scale,angle:rand(-Math.PI,Math.PI),
+    return {x,y,kind,palette:choose(leafPalettes),size:rand(23,36)*scale,angle:rand(-Math.PI,Math.PI),
       spin:rand(-.055,.055),phase:rand(0,TAU),vx:0,vy:0,fade:alpha,spots:Array.from({length:12},()=>[rand(-.71,.72),rand(-.43,.43),rand(.014,.05),rand(.08,.25)])};
   }
   function seedLeaves(){
@@ -187,7 +198,7 @@
     makeBackdrop();ripples=[];
     if(!leaves.length)seedLeaves();
     else for(const l of leaves){l.x*=width/oldW;l.y*=height/oldH;l.size*=scale/oldScale;}
-    held=null;pointer=null;render();
+    pointer=null;render();
   }
   function drawLeaf(l){
     const p=leafPaths[l.kind],s=l.size;
@@ -216,24 +227,38 @@
     ctx.beginPath();ctx.moveTo(-.91,0);ctx.quadraticCurveTo(-1.04,.035,-1.18,.09);ctx.stroke();
     ctx.restore();
   }
-  function addRipple(x,y,strength=1){
+  function addRipple(x,y,strength=1,force=1){
     if(ripples.length>=MAX_RIPPLES)ripples.shift();
-    ripples.push({x,y,age:0,strength:clamp(strength,.15,1.15),phase:rand(0,TAU)});
+    ripples.push({x,y,age:0,strength:clamp(strength,.15,1.15),force,phase:rand(0,TAU)});
   }
-  function current(x,y,dx,dy,tap=false){
-    // A soft inverse-Gaussian impulse moves nearby floating objects, not the camera.
-    const range=145*scale, power=reduced.checked?.35:1;
+  function current(x,y,dx,dy){
+    // Swiping moves the water locally. Leaves are never grabbed or assigned a
+    // touch coordinate; their velocity responds to a smooth current field.
+    const range=157*scale, power=reduced.checked?.35:1;
     for(const l of leaves){
-      const ax=l.x-x,ay=l.y-y,d=Math.hypot(ax,ay),f=Math.exp(-d*d/(range*range))*power;
-      if(held===l)continue;
-      if(tap){const a=d<1?rand(0,TAU):Math.atan2(ay,ax);l.vx+=Math.cos(a)*20*scale*f;l.vy+=Math.sin(a)*20*scale*f;}
-      else{l.vx+=clamp(dx,-38,38)*.73*f;l.vy+=clamp(dy,-38,38)*.73*f;}
-      l.vx=clamp(l.vx,-47*scale,47*scale);l.vy=clamp(l.vy,-47*scale,47*scale);
+      const ax=l.x-x,ay=l.y-y,f=Math.exp(-(ax*ax+ay*ay)/(range*range))*power;
+      l.vx+=clamp(dx,-38,38)*.64*f;l.vy+=clamp(dy,-38,38)*.64*f;
+      l.vx=clamp(l.vx,-40*scale,40*scale);l.vy=clamp(l.vy,-40*scale,40*scale);
+    }
+  }
+  function waveRadius(r){return r.age*38*scale*(reduced.checked?.65:1)+3*scale;}
+  function rippleForce(r,dt){
+    // A soft annular acceleration travels with the visible ripple's leading edge.
+    // In the immediate vicinity a leaf moves away from the touch; farther away
+    // its response arrives naturally as the wave passes, then decays.
+    const radius=waveRadius(r), band=17*scale;
+    const amplitude=28*scale*r.force*r.strength*Math.exp(-r.age/4.2)*(reduced.checked?.35:1);
+    for(const l of leaves){
+      const ax=l.x-r.x,ay=l.y-r.y,d=Math.hypot(ax,ay/.82);
+      const weight=Math.exp(-.5*((d-radius)/band)**2);
+      if(weight<.002)continue;
+      const a=Math.hypot(ax,ay)>1?Math.atan2(ay,ax):l.phase;
+      l.vx+=Math.cos(a)*amplitude*weight*dt;
+      l.vy+=Math.sin(a)*amplitude*weight*dt;
     }
   }
   function drawRipple(r){
-    const rm=reduced.checked?.65:1;
-    const speed=38*scale*rm, base=r.age*speed+3*scale;
+    const base=waveRadius(r);
     for(let i=0;i<3;i++){
       const radius=base-i*11*scale;
       if(radius<2*scale)continue;
@@ -276,20 +301,15 @@
     const goal=desiredLight(now);
     light+= (goal-light)*(1-Math.exp(-dt*(goal>light?2.3:1.0)));
     if(goal===0&&light<.009)light=0;
-    for(const r of ripples)r.age+=dt;
+    for(const r of ripples){r.age+=dt;rippleForce(r,dt);}
     ripples=ripples.filter(r=>r.age<10);
     for(const l of leaves){
-      if(held===l&&pointer){
-        const follow=1-Math.exp(-dt*5);
-        l.x=mix(l.x,pointer.x,follow);l.y=mix(l.y,pointer.y,follow);
-        l.angle+=Math.sin(elapsed*.6+l.phase)*dt*.03;
-      }else{
-        l.vx*=Math.exp(-dt*.78);l.vy*=Math.exp(-dt*.78);
-        const dx=(.45+2.1*Math.sin(l.phase+elapsed*.12))*scale;
-        const dy=(1.15+.55*Math.cos(l.phase+elapsed*.093))*scale;
-        l.x+=(dx*motion+l.vx)*dt;l.y+=(dy*motion+l.vy)*dt;
-        l.angle+=(l.spin+.028*Math.sin(l.phase+elapsed*.31))*motion*dt;
-      }
+      l.vx=clamp(l.vx,-40*scale,40*scale)*Math.exp(-dt*.78);
+      l.vy=clamp(l.vy,-40*scale,40*scale)*Math.exp(-dt*.78);
+      const dx=(.45+2.1*Math.sin(l.phase+elapsed*.12))*scale;
+      const dy=(1.15+.55*Math.cos(l.phase+elapsed*.093))*scale;
+      l.x+=(dx*motion+l.vx)*dt;l.y+=(dy*motion+l.vy)*dt;
+      l.angle+=(l.spin+.028*Math.sin(l.phase+elapsed*.31))*motion*dt;
       // Wrap only beyond the view. Nothing is collected or lost.
       const margin=l.size*1.4;
       if(l.x<-margin)l.x=width+margin;
@@ -312,13 +332,16 @@
   function updateUI(now){
     if(!introDismissed&&now-startTime>7500){introDismissed=true;intro.classList.add('gone');}
     const visible=panel.open||now-uiTime<6500;
-    settings.classList.toggle('hidden',!visible);
-    settings.tabIndex=visible?0:-1;
-    settings.setAttribute('aria-hidden',String(!visible));
+    for(const control of [settings,full]){
+      const shown=visible&&!control.hidden;
+      control.classList.toggle('hidden',!shown);
+      control.tabIndex=shown?0:-1;
+      control.setAttribute('aria-hidden',String(!shown));
+    }
     // Introduction and controls respect the same display preference.
     const dim=Number(brightness.value)/100;
     intro.style.filter='brightness('+dim+')';
-    settings.style.filter='brightness('+dim+')';
+    settings.style.filter=full.style.filter='brightness('+dim+')';
   }
   function frame(now){
     renderId=0;
@@ -341,33 +364,25 @@
   canvas.addEventListener('pointerdown',e=>{
     if(pointer||panel.open||(e.pointerType==='mouse'&&e.button!==0))return;
     const now=performance.now(),p=point(e);
-    wake(now);pointer={...p,id:e.pointerId,prevX:p.x,prevY:p.y,t:now};
+    wake(now);pointer={...p,id:e.pointerId};
     canvas.setPointerCapture(e.pointerId);
-    held=leaves.find(l=>Math.hypot(l.x-p.x,l.y-p.y)<l.size+9*scale)||null;
-    if(held){held.vx=0;held.vy=0;}
-    addRipple(p.x,p.y,.95);current(p.x,p.y,0,0,true);lastRipple=now;
+    addRipple(p.x,p.y,.95);lastRipple=now;
   });
   canvas.addEventListener('pointermove',e=>{
     if(!pointer||e.pointerId!==pointer.id)return;
     const p=point(e),now=performance.now(),dx=p.x-pointer.x,dy=p.y-pointer.y;
-    pointer.prevX=pointer.x;pointer.prevY=pointer.y;pointer.x=p.x;pointer.y=p.y;
+    pointer.x=p.x;pointer.y=p.y;
     current(p.x,p.y,dx,dy);
-    if(now-lastRipple>190&&Math.hypot(dx,dy)>.25){addRipple(p.x,p.y,held?.35:.58);lastRipple=now;}
+    if(now-lastRipple>190&&Math.hypot(dx,dy)>.25){addRipple(p.x,p.y,.55,.22);lastRipple=now;}
     if(Math.hypot(dx,dy)>.2)wake(now,false);
-    pointer.t=now;
   });
   function release(e){
     if(!pointer||e.pointerId!==pointer.id)return;
-    if(held&&e.type==='pointerup'){
-      const recent=performance.now()-pointer.t<120;
-      held.vx=recent?clamp((pointer.x-pointer.prevX)*1.5,-23,23):0;
-      held.vy=recent?clamp((pointer.y-pointer.prevY)*1.5,-23,23):0;
-    }
-    held=null;pointer=null;wake(performance.now());
+    pointer=null;wake(performance.now());
   }
   for(const evt of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(evt,release);
   canvas.addEventListener('keydown',e=>{
-    if(e.key===' '||e.key==='Enter'){e.preventDefault();wake(performance.now());addRipple(width*.5,height*.52);current(width*.5,height*.52,0,0,true);}
+    if(e.key===' '||e.key==='Enter'){e.preventDefault();wake(performance.now());addRipple(width*.5,height*.52);}
     else if(e.key==='Escape'){wake(performance.now());settings.focus();}
   });
   settings.addEventListener('click',()=>{wake(performance.now());panel.showModal();schedule();});
@@ -375,17 +390,24 @@
   panel.addEventListener('close',()=>{wake(performance.now());settings.focus({preventScroll:true});});
   brightness.addEventListener('input',()=>{save('brightness',brightness.value);render();updateUI(performance.now());});
   reduced.addEventListener('change',()=>{save('lessMotion',String(reduced.checked));schedule();});
-  if(!document.fullscreenEnabled||!document.documentElement.requestFullscreen)full.disabled=true;
+  full.hidden=!document.fullscreenEnabled||!document.documentElement.requestFullscreen;
+  function syncFullscreen(){
+    const active=!!document.fullscreenElement;
+    const label=active?'Exit full screen':'Enter full screen';
+    full.setAttribute('aria-pressed',String(active));
+    full.setAttribute('aria-label',label);full.title=label;
+  }
   full.addEventListener('click',async()=>{
+    wake(performance.now());
     try{
       if(document.fullscreenElement)await document.exitFullscreen();
       else await document.documentElement.requestFullscreen();
-      panel.close();
-    }catch{full.textContent='Unavailable';full.disabled=true;}
+    }catch{full.hidden=true;updateUI(performance.now());}
   });
-  document.addEventListener('fullscreenchange',()=>{full.textContent=document.fullscreenElement?'Exit full screen':'Full screen';});
+  document.addEventListener('fullscreenchange',()=>{syncFullscreen();wake(performance.now());});
+  syncFullscreen();
   document.addEventListener('visibilitychange',()=>{
-    if(document.hidden){if(renderId)cancelAnimationFrame(renderId);renderId=0;lastTime=0;held=null;pointer=null;}
+    if(document.hidden){if(renderId)cancelAnimationFrame(renderId);renderId=0;lastTime=0;pointer=null;}
     else {light=desiredLight(performance.now());render();updateUI(performance.now());schedule();}
   });
   addEventListener('resize',resize);
