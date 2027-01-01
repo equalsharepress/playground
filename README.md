@@ -8,6 +8,7 @@ A collection of games, interactive experiences, and creative experiments from Eq
 | --- | --- |
 | [Fox & Fern: Adventures at High Lake](https://equalsharepress.github.io/playground/fox-and-fern/) | A cozy woodland adventure: explore seasonal trails, discover hidden objects, gather ingredients, cook plant-based recipes, and create a haven for wildlife. |
 | [Daily Meow](https://equalsharepress.github.io/playground/daily-meow/) | A collection of short daily word and logic games inspired by *Winston & Marigold*. |
+| [Stillwater](https://equalsharepress.github.io/playground/stillwater/) | A quiet nighttime pond. Touch the surface, move floating leaves, and let the ripples fade. |
 
 ## Development
 
@@ -19,7 +20,7 @@ To preview locally, clone this repository and run a static server from its root:
 python3 -m http.server 8000
 ```
 
-Then open `http://localhost:8000/fox-and-fern/` or `http://localhost:8000/daily-meow/`.
+Then open `http://localhost:8000/fox-and-fern/` `http://localhost:8000/daily-meow/`, or `http://localhost:8000/stillwater/`.
 
 ## Hosting and saved progress
 
